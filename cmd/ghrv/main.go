@@ -7,14 +7,14 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/spf13/cobra"
 
-	"github.com/drew-council/gh-stack-tui/internal/cache"
-	"github.com/drew-council/gh-stack-tui/internal/config"
-	"github.com/drew-council/gh-stack-tui/internal/demo"
-	"github.com/drew-council/gh-stack-tui/internal/desktop"
-	"github.com/drew-council/gh-stack-tui/internal/git"
-	"github.com/drew-council/gh-stack-tui/internal/github"
-	"github.com/drew-council/gh-stack-tui/internal/reviewtui"
-	"github.com/drew-council/gh-stack-tui/internal/state"
+	"github.com/drew-council/gh-tuis/internal/cache"
+	"github.com/drew-council/gh-tuis/internal/config"
+	"github.com/drew-council/gh-tuis/internal/demo/reviewdemo"
+	"github.com/drew-council/gh-tuis/internal/desktop"
+	"github.com/drew-council/gh-tuis/internal/ghrv"
+	"github.com/drew-council/gh-tuis/internal/git"
+	"github.com/drew-council/gh-tuis/internal/github"
+	"github.com/drew-council/gh-tuis/internal/state"
 )
 
 func main() {
@@ -24,7 +24,7 @@ func main() {
 }
 
 func rootCmd() *cobra.Command {
-	var opts reviewtui.Options
+	var opts ghrv.Options
 	var dir, reviewIn string
 	cmd := &cobra.Command{
 		Use:          "ghrv",
@@ -94,7 +94,7 @@ func rootCmd() *cobra.Command {
 	return cmd
 }
 
-func demoCmd(opts *reviewtui.Options) *cobra.Command {
+func demoCmd(opts *ghrv.Options) *cobra.Command {
 	return &cobra.Command{
 		Use:   "demo",
 		Short: "Show a made-up review queue to try the UI",
@@ -105,7 +105,7 @@ func demoCmd(opts *reviewtui.Options) *cobra.Command {
 	}
 }
 
-func run(dir string, opts reviewtui.Options) error {
+func run(dir string, opts ghrv.Options) error {
 	repo, err := git.Open(dir)
 	if err != nil {
 		return err
@@ -119,7 +119,7 @@ func run(dir string, opts reviewtui.Options) error {
 	if opts.Repo, err = github.CurrentRepo(); err != nil {
 		return err
 	}
-	opts.Connect = func() (reviewtui.Remote, error) { return github.NewClient(opts.Repo) }
+	opts.Connect = func() (ghrv.Remote, error) { return github.NewClient(opts.Repo) }
 	// Without a cache the TUI still works, only slower to show the queue.
 	cacheDir, err := cache.Dir()
 	if err == nil {
@@ -136,7 +136,7 @@ func run(dir string, opts reviewtui.Options) error {
 		opts.Snoozes = store
 	}
 	opts.SnoozesErr = err
-	_, err = tea.NewProgram(reviewtui.New(opts)).Run()
+	_, err = tea.NewProgram(ghrv.New(opts)).Run()
 	opts.Cache.Close()
 	store.Close()
 	return err
@@ -144,13 +144,13 @@ func run(dir string, opts reviewtui.Options) error {
 
 // runDemo shows the demo queue. Its tabs are made up, so reviews open
 // nothing.
-func runDemo(opts reviewtui.Options) error {
-	remote := &demo.ReviewRemote{Delay: 600 * time.Millisecond, Now: time.Now}
+func runDemo(opts ghrv.Options) error {
+	remote := &reviewdemo.Remote{Delay: 600 * time.Millisecond, Now: time.Now}
 	opts.Repo = remote.Repository()
-	opts.Connect = func() (reviewtui.Remote, error) { return remote, nil }
-	opts.Local = demo.Checkout{}
-	opts.Reviews = demo.Reviews("#337")
-	opts.Snoozes = &demo.Snoozes{}
-	_, err := tea.NewProgram(reviewtui.New(opts)).Run()
+	opts.Connect = func() (ghrv.Remote, error) { return remote, nil }
+	opts.Local = reviewdemo.Checkout{}
+	opts.Reviews = reviewdemo.Reviews("#337")
+	opts.Snoozes = &reviewdemo.Snoozes{}
+	_, err := tea.NewProgram(ghrv.New(opts)).Run()
 	return err
 }

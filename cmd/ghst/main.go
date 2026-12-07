@@ -7,13 +7,13 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/spf13/cobra"
 
-	"github.com/drew-council/gh-stack-tui/internal/cache"
-	"github.com/drew-council/gh-stack-tui/internal/config"
-	"github.com/drew-council/gh-stack-tui/internal/demo"
-	"github.com/drew-council/gh-stack-tui/internal/desktop"
-	"github.com/drew-council/gh-stack-tui/internal/git"
-	"github.com/drew-council/gh-stack-tui/internal/stack"
-	"github.com/drew-council/gh-stack-tui/internal/stacktui"
+	"github.com/drew-council/gh-tuis/internal/cache"
+	"github.com/drew-council/gh-tuis/internal/config"
+	"github.com/drew-council/gh-tuis/internal/demo/stackdemo"
+	"github.com/drew-council/gh-tuis/internal/desktop"
+	"github.com/drew-council/gh-tuis/internal/ghst"
+	"github.com/drew-council/gh-tuis/internal/git"
+	"github.com/drew-council/gh-tuis/internal/stack"
 )
 
 func main() {
@@ -23,7 +23,7 @@ func main() {
 }
 
 func rootCmd() *cobra.Command {
-	var opts stacktui.Options
+	var opts ghst.Options
 	var dir, reviewIn string
 	cmd := &cobra.Command{
 		Use:          "ghst",
@@ -97,7 +97,7 @@ func rootCmd() *cobra.Command {
 	return cmd
 }
 
-func demoCmd(opts *stacktui.Options) *cobra.Command {
+func demoCmd(opts *ghst.Options) *cobra.Command {
 	return &cobra.Command{
 		Use:   "demo",
 		Short: "Show made-up stacks to try the UI",
@@ -108,7 +108,7 @@ func demoCmd(opts *stacktui.Options) *cobra.Command {
 	}
 }
 
-func run(dir string, opts stacktui.Options) error {
+func run(dir string, opts ghst.Options) error {
 	repo, err := git.Open(dir)
 	if err != nil {
 		return err
@@ -123,14 +123,14 @@ func run(dir string, opts stacktui.Options) error {
 		opts.Cache, err = cache.Open(cacheDir)
 	}
 	opts.CacheErr = err
-	_, err = tea.NewProgram(stacktui.New(stack.NewSource(repo), opts)).Run()
+	_, err = tea.NewProgram(ghst.New(stack.NewSource(repo), opts)).Run()
 	opts.Cache.Close()
 	return err
 }
 
 // runDemo shows the demo stacks. Commands run in an empty directory, so they
 // fail without touching any repository.
-func runDemo(opts stacktui.Options) error {
+func runDemo(opts ghst.Options) error {
 	dir, err := os.MkdirTemp("", "ghst-demo-")
 	if err != nil {
 		return err
@@ -139,12 +139,12 @@ func runDemo(opts stacktui.Options) error {
 	if err := os.Chdir(dir); err != nil {
 		return err
 	}
-	remote := &demo.Remote{Delay: 600 * time.Millisecond}
+	remote := &stackdemo.Remote{Delay: 600 * time.Millisecond}
 	// Reviews run, and fail, like other commands, rather than opening the
 	// made-up PRs on GitHub.
 	opts.Reviews.Browser = false
 	opts.Reviews.Installed = func(string) bool { return true }
-	opts.Connect = func(string) (stacktui.Remote, error) { return remote, nil }
-	_, err = tea.NewProgram(stacktui.New(demo.NewSource(time.Now, dir), opts)).Run()
+	opts.Connect = func(string) (ghst.Remote, error) { return remote, nil }
+	_, err = tea.NewProgram(ghst.New(stackdemo.NewSource(time.Now, dir), opts)).Run()
 	return err
 }

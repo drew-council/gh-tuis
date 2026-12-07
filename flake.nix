@@ -33,13 +33,14 @@
         version = "0.1.0";
         # Every program under cmd, built and tested once.
         programs = (pkgs.buildGoModule.override { go = pkgs.go_1_27; }) {
-          pname = "gh-stack-tui";
+          pname = "gh-tuis";
           inherit version;
           src = ./.;
           nativeBuildInputs = [ pkgs.git ];
-          vendorHash = "sha256-MFpwMfEa67hKbFicO7irQMSGlXJN96IfIDpHyRHStuY=";
+          vendorHash = "sha256-1Csw6fGCaESaWFS6T2Vcoet7qdj71KAPbrqjzwDMlHc=";
           # The gh-stack shim is its own module; see third_party/gh-stack.
           excludedPackages = [ "third_party" ];
+          meta.description = "Terminal UIs for GitHub pull requests and gh-stack stacks";
         };
         # One of the programs, as a package of its own.
         program =
@@ -77,7 +78,7 @@
         packages = rec {
           ghst = program "ghst" "A terminal UI for gh-stack stacks";
           ghrv = program "ghrv" "A terminal UI for the pull requests that wait on your review";
-          default = ghst;
+          default = programs;
         };
 
         formatter = treefmtEval.config.build.wrapper;

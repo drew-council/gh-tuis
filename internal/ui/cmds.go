@@ -5,7 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/drew-council/gh-stack-tui/internal/desktop"
+	"github.com/drew-council/gh-tuis/internal/desktop"
 )
 
 // FlashMsg asks a TUI to show Text on its status line for a few seconds.

@@ -25,8 +25,9 @@ import (
 
 	_ "github.com/mattn/go-sqlite3"
 
-	"github.com/drew-council/gh-stack-tui/internal/cache/cachedb"
-	"github.com/drew-council/gh-stack-tui/internal/github"
+	"github.com/drew-council/gh-tuis/internal/appdir"
+	"github.com/drew-council/gh-tuis/internal/cache/cachedb"
+	"github.com/drew-council/gh-tuis/internal/github"
 )
 
 //go:embed schema.sql
@@ -55,13 +56,13 @@ type Suggestion struct {
 	Logins []string
 }
 
-// Dir is where caches live: gh-stack-tui under the user's cache directory.
+// Dir is where caches live: gh-tuis under the user's cache directory.
 func Dir() (string, error) {
 	dir, err := os.UserCacheDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(dir, "gh-stack-tui"), nil
+	return filepath.Join(dir, appdir.Name), nil
 }
 
 // fileName names the cache after the schema and the shape of the types stored

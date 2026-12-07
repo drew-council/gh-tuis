@@ -10,7 +10,7 @@ import (
 	"charm.land/lipgloss/v2"
 	catppuccin "github.com/catppuccin/go"
 
-	"github.com/drew-council/gh-stack-tui/internal/github"
+	"github.com/drew-council/gh-tuis/internal/github"
 )
 
 // Styles is the palette and the styles built from it. Colors come from

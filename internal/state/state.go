@@ -24,9 +24,10 @@ import (
 
 	_ "github.com/mattn/go-sqlite3"
 
-	"github.com/drew-council/gh-stack-tui/internal/github"
-	"github.com/drew-council/gh-stack-tui/internal/review"
-	"github.com/drew-council/gh-stack-tui/internal/state/statedb"
+	"github.com/drew-council/gh-tuis/internal/appdir"
+	"github.com/drew-council/gh-tuis/internal/github"
+	"github.com/drew-council/gh-tuis/internal/review"
+	"github.com/drew-council/gh-tuis/internal/state/statedb"
 )
 
 //go:embed migrations/*.sql
@@ -42,8 +43,8 @@ type Store struct {
 	q  *statedb.Queries
 }
 
-// Dir is where the state lives: $XDG_STATE_HOME/gh-stack-tui, else
-// $HOME/.local/state/gh-stack-tui, on every OS.
+// Dir is where the state lives: $XDG_STATE_HOME/gh-tuis, else
+// $HOME/.local/state/gh-tuis, on every OS.
 func Dir() (string, error) {
 	dir := os.Getenv("XDG_STATE_HOME")
 	// The XDG spec says to ignore a relative path.
@@ -54,7 +55,7 @@ func Dir() (string, error) {
 		}
 		dir = filepath.Join(home, ".local", "state")
 	}
-	return filepath.Join(dir, "gh-stack-tui"), nil
+	return filepath.Join(dir, appdir.Name), nil
 }
 
 // Open opens the state in dir, creating it if needed, and brings its schema

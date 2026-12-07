@@ -1,4 +1,4 @@
-# gh-stack-tui
+# gh-tuis
 
 Two terminal UIs for working with [gh-stack](https://github.com/github/gh-stack) stacks, built with [Bubble Tea](https://github.com/charmbracelet/bubbletea):
 
@@ -9,7 +9,7 @@ Both are built from the same packages, look alike, and share a cache.
 
 ## Configuration
 
-Both programs read defaults from `$XDG_CONFIG_HOME/gh-stack-tui/config.json`, else `~/.config/gh-stack-tui/config.json`, on macOS too. Flags passed on the command line win over the file, and the file wins over the built-in defaults. A missing file is fine; a malformed one, or one with an unknown key, is an error.
+Both programs read defaults from `$XDG_CONFIG_HOME/gh-tuis/config.json`, else `~/.config/gh-tuis/config.json`, on macOS too. Flags passed on the command line win over the file, and the file wins over the built-in defaults. A missing file is fine; a malformed one, or one with an unknown key, is an error.
 
 `review_in` and `theme` apply to both. `theme` picks the colors: `auto`, the default, follows the terminal's background, with Catppuccin Latte on a light one and Mocha on a dark one. `dark` and `light` force Mocha or Latte. A terminal that does not report its background gets Mocha. Each program reads its own section, whose keys match its flags. Durations are Go durations, such as `30s`. Every key is optional, and `-C` and `--stack` are flags only.
 
@@ -124,7 +124,7 @@ The list puts GitHub's suggested reviewers for the PR first. Next come the peopl
 
 #### Cache
 
-GitHub results are kept in a SQLite database under the user cache directory (`~/.cache/gh-stack-tui` on Linux), shared by every running `ghst` and `ghrv`. At startup the TUI shows the cached PRs, with `cached 5m ago` in the header, until GitHub answers. The reviewer list is reused for 24 hours. Rows unused for 30 days are deleted, and a build that changes what is stored starts a new cache file and deletes the old one. Install `ghst` and `ghrv` from the same commit, so they agree on the file.
+GitHub results are kept in a SQLite database under the user cache directory (`~/.cache/gh-tuis` on Linux), shared by every running `ghst` and `ghrv`. At startup the TUI shows the cached PRs, with `cached 5m ago` in the header, until GitHub answers. The reviewer list is reused for 24 hours. Rows unused for 30 days are deleted, and a build that changes what is stored starts a new cache file and deletes the old one. Install `ghst` and `ghrv` from the same commit, so they agree on the file.
 
 ## ghrv, the review queue
 
@@ -186,7 +186,7 @@ Some requests are not yours to act on now, and the queue leaves them out: drafts
 
 `z` snoozes the selection, else the pull request under the cursor. On a stack's header it snoozes the whole stack, including pull requests added to it later. `.` shows what is snoozed, and until when. `Z` wakes it early. Waking a pull request also wakes its stack.
 
-Snoozes outlive `ghrv` and upgrades. They are kept per repository in a SQLite database at `$XDG_STATE_HOME/gh-stack-tui/state.db`, else `~/.local/state/gh-stack-tui/state.db`, separate from the cache. Every running `ghrv` sees them at its next refresh. `ghrv demo` keeps its snoozes in memory.
+Snoozes outlive `ghrv` and upgrades. They are kept per repository in a SQLite database at `$XDG_STATE_HOME/gh-tuis/state.db`, else `~/.local/state/gh-tuis/state.db`, separate from the cache. Every running `ghrv` sees them at its next refresh. `ghrv demo` keeps its snoozes in memory.
 
 ### Keys
 
@@ -224,15 +224,15 @@ go run ./cmd/ghrv
 go test ./...
 ```
 
-`go run ./cmd/ghst demo` and `go run ./cmd/ghrv demo` show the UIs with made-up data. Rendering tests compare the screen, without color, to golden files in `internal/stacktui/testdata` and `internal/reviewtui/testdata`. After an intended UI change, rewrite them and review the diff before committing:
+`go run ./cmd/ghst demo` and `go run ./cmd/ghrv demo` show the UIs with made-up data. Rendering tests compare the screen, without color, to golden files in `internal/ghst/testdata` and `internal/ghrv/testdata`. After an intended UI change, rewrite them and review the diff before committing:
 
 ```sh
-go test ./internal/stacktui ./internal/reviewtui -update
+go test ./internal/ghst ./internal/ghrv -update
 ```
 
 Pass `-update` to those two packages only. Packages that do not use golden files reject the flag.
 
-`nix build .#ghst` and `nix build .#ghrv` build the programs.
+`nix build` builds both programs, and `nix build .#ghst` or `nix build .#ghrv` one of them.
 
 The cache's queries are in `internal/cache/queries.sql` and its schema in `internal/cache/schema.sql`. Run `sqlc generate` after changing either; `nix flake check` fails when the generated code is out of date.
 

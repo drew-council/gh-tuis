@@ -11,7 +11,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/sebdah/goldie/v2"
 
-	"github.com/drew-council/gh-stack-tui/internal/ui"
+	"github.com/drew-council/gh-tuis/internal/ui"
 )
 
 // Plain is screen without color or trailing spaces. Each line starts with a

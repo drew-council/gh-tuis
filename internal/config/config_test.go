@@ -11,7 +11,8 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/drew-council/gh-stack-tui/internal/ui"
+	"github.com/drew-council/gh-tuis/internal/appdir"
+	"github.com/drew-council/gh-tuis/internal/ui"
 )
 
 func write(t *testing.T, body string) string {
@@ -99,11 +100,11 @@ func TestPath(t *testing.T) {
 
 	xdg := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", xdg)
-	if got, _ := Path(); got != filepath.Join(xdg, "gh-stack-tui", "config.json") {
+	if got, _ := Path(); got != filepath.Join(xdg, appdir.Name, "config.json") {
 		t.Errorf("with XDG_CONFIG_HOME: %s", got)
 	}
 
-	want := filepath.Join(home, ".config", "gh-stack-tui", "config.json")
+	want := filepath.Join(home, ".config", appdir.Name, "config.json")
 	for _, v := range []string{"", "relative"} {
 		t.Setenv("XDG_CONFIG_HOME", v)
 		if got, _ := Path(); got != want {

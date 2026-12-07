@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/drew-council/gh-stack-tui/internal/git"
+	"github.com/drew-council/gh-tuis/internal/git"
 	"github.com/github/gh-stack/shim/ghstack"
 )
 

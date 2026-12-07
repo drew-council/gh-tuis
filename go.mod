@@ -1,4 +1,4 @@
-module github.com/drew-council/gh-stack-tui
+module github.com/drew-council/gh-tuis
 
 go 1.27.1
 

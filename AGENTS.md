@@ -7,8 +7,8 @@ Agents MAY update this file without asking. When a change makes something here w
 ## Layout
 
 - `cmd/ghst`, `cmd/ghrv`: the programs. They parse flags and wire the packages below; nothing else belongs there.
-- `internal/stacktui`: `ghst`'s model, key handling, and rendering.
-- `internal/reviewtui`: `ghrv`'s model, key handling, and rendering.
+- `internal/ghst`: `ghst`'s model, key handling, and rendering.
+- `internal/ghrv`: `ghrv`'s model, key handling, and rendering.
 - `internal/ui`: what the TUIs share: the palette and styles, panels, key hints, the help screen, Markdown rendering, and the clipboard and browser commands. `internal/ui/uitest` compares screens to golden files.
 - `internal/desktop`: the clipboard, the browser, herdr and tmux tabs, and where reviews open.
 - `internal/github`: GraphQL and REST queries: PR, CI, and reviewer state for `ghst`, the review queue and GitHub's stacks for `ghrv`.
@@ -17,13 +17,15 @@ Agents MAY update this file without asking. When a change makes something here w
 - `internal/cache`: SQLite cache of GitHub results, generated with sqlc. Both programs use the same file.
 - `internal/state`: SQLite store of what the user decides, such as `ghrv`'s snoozes, generated with sqlc. Unlike the cache, it keeps its file across builds.
 - `internal/git`, `internal/stack`: local repository and stack state, for `ghst`.
-- `internal/demo`: made-up stacks, a made-up review queue, and made-up tabs, for `ghst demo`, `ghrv demo`, and the rendering tests.
+- `internal/demo/stackdemo`: made-up stacks, for `ghst demo` and `ghst`'s rendering tests.
+- `internal/demo/reviewdemo`: a made-up review queue and made-up tabs, for `ghrv demo` and `ghrv`'s rendering tests.
+- `internal/appdir`: the name of the directory the config, the cache, and the state live in. All three MUST use it.
 
-Code both TUIs need goes in `internal/ui` or `internal/desktop`, not in one TUI's package. A TUI package MUST NOT import the other.
+Code both TUIs need goes in `internal/ui` or `internal/desktop`, not in one TUI's package. A program MUST NOT be built from the other's packages: `ghrv` does not link `internal/stack` or gh-stack. `internal/imports_test.go` checks this; a new package only one program owns needs a line there.
 
 Both TUIs ask `desktop.Reviews` where a review opens: a tab, the TUI's own terminal, or GitHub when the review command's program is not on PATH. It checks at the moment of the review, so installing tuicr takes effect without a restart. Tests MUST set `Reviews.Installed`, or they depend on the machine's PATH.
 
-`ghst`'s model reads stacks through the `Local` interface and PRs through `Remote` (`internal/stacktui/sources.go`). `ghrv`'s model reads its queue through its own `Remote` (`internal/reviewtui/sources.go`) and opens reviews through `desktop.Reviews`. `stack.Source`, `github.Client`, and the herdr and tmux tabs are the real ones and `internal/demo` the fake ones. A model MUST NOT check for the demo. Add a method to an interface instead.
+`ghst`'s model reads stacks through the `Local` interface and PRs through `Remote` (`internal/ghst/sources.go`). `ghrv`'s model reads its queue through its own `Remote` (`internal/ghrv/sources.go`) and opens reviews through `desktop.Reviews`. `stack.Source`, `github.Client`, and the herdr and tmux tabs are the real ones and `internal/demo` holds the fake ones. A model MUST NOT check for the demo. Add a method to an interface instead.
 
 GitHub does not say which files are generated. `ghrv` asks the checkout through `Local`, as `ghst` does through `git.Repo`, and flags the files when their details load. Line and file counts on screen MUST come from `Model.size`, not from the PR's own totals.
 
@@ -33,7 +35,7 @@ GitHub does not say which files are generated. `ghrv` asks the checkout through 
 
 User state MUST NOT go in the cache: a build that changes the cache's schema or stored types starts a new file and deletes the old one. It goes in `internal/state`, whose schema grows by numbered migrations tracked in `PRAGMA user_version`. A shipped migration MUST NOT change; add a new file.
 
-`ghrv` snoozes a PR or a whole stack (`review.Target`). `review.Snoozes.Apply` hides only PRs that would otherwise wait on the viewer, as `HideSnoozed`. The model reads snoozes through `SnoozeStore` with every queue load, to see other TUIs' snoozes, and writes them synchronously so the next read finds them. `snoozeSeq` drops reads that started before a local change. Tests use `demo.Snoozes`, which lives in memory.
+`ghrv` snoozes a PR or a whole stack (`review.Target`). `review.Snoozes.Apply` hides only PRs that would otherwise wait on the viewer, as `HideSnoozed`. The model reads snoozes through `SnoozeStore` with every queue load, to see other TUIs' snoozes, and writes them synchronously so the next read finds them. `snoozeSeq` drops reads that started before a local change. Tests use `reviewdemo.Snoozes`, which lives in memory.
 
 When `ghrv` brings a PR back for re-review (`review.Classify`): GitHub drops a request by name when the person reviews, and a team's when a member reviews. CODEOWNERS requests a team again when a push touches its files, so a team request after the viewer's approval MUST NOT count as being asked again. `viewerLatestReview` includes comments, so `Mine` prefers the viewer's latest approval or change request.
 
@@ -46,7 +48,7 @@ Rendering tests SHOULD start from `demoModel` in the TUI's `render_test.go`, whi
 When a UI change is intended, rewrite the golden files:
 
 ```sh
-go test ./internal/stacktui ./internal/reviewtui -update
+go test ./internal/ghst ./internal/ghrv -update
 ```
 
 Then read the `git diff` of `testdata` and confirm every change is intended. Never run `-update` just to make a failing test pass. Pass `-update` to those two packages only; packages without golden files reject the flag. A change to `internal/ui` can change both TUIs' goldens.
@@ -66,7 +68,7 @@ nix develop -c nu scripts/shot.nu stop
 
 `ghrv` is made for a full screen, so start it wide: `nix develop -c nu scripts/shot.nu start 200 50 --bin ghrv`. `start` also takes `--args` to run something other than the demo and `--vars` to set environment variables for it.
 
-Colors come from `ui.NewStyles(dark)`: Catppuccin Mocha when dark, Latte when light. Nothing in a TUI picks a color by hand. `theme` in the config file, `ui.Theme`, forces one; `auto` follows the terminal's `tea.BackgroundColorMsg`. Anything cached in rendered form MUST be keyed by `Styles.Dark` or redrawn when the styles change, as `ghrv`'s Markdown cache is. Look at a visual change in both flavors. tmux may not report a light background, so force the theme with a config file: write `{"theme": "light"}` to `<dir>/gh-stack-tui/config.json`, start with `--vars XDG_CONFIG_HOME=<dir>`, and pass `--light` to `shot` so the screen is drawn on Latte's base.
+Colors come from `ui.NewStyles(dark)`: Catppuccin Mocha when dark, Latte when light. Nothing in a TUI picks a color by hand. `theme` in the config file, `ui.Theme`, forces one; `auto` follows the terminal's `tea.BackgroundColorMsg`. Anything cached in rendered form MUST be keyed by `Styles.Dark` or redrawn when the styles change, as `ghrv`'s Markdown cache is. Look at a visual change in both flavors. tmux may not report a light background, so force the theme with a config file: write `{"theme": "light"}` to `<dir>/gh-tuis/config.json`, start with `--vars XDG_CONFIG_HOME=<dir>`, and pass `--light` to `shot` so the screen is drawn on Latte's base.
 
 `shot` writes `tmp/shots/<name>.png`, which can be read as an image, and prints its path. `text` prints the screen as plain text and `resize` changes its size. Keys are tmux key names. freeze has no font fallback, so a glyph the font lacks, such as `↻`, shows as a box in shots but not in a terminal. freeze also draws background colors a little off, so padding around a filled label can look uneven in shots. Check the escape codes before fixing spacing seen only in a shot.
 
@@ -75,6 +77,6 @@ People can run `go run ./cmd/ghst demo` and `go run ./cmd/ghrv demo` themselves.
 ## Generated and pinned files
 
 - After changing `internal/cache/queries.sql`, `internal/cache/schema.sql`, `internal/state/queries.sql`, or `internal/state/migrations`, run `sqlc generate`. `nix flake check` fails when the generated code is stale.
-- `flake.nix` builds every program under `cmd` once, in `programs`, and gives each its own package. A new program needs a line in `packages`.
+- `flake.nix` builds every program under `cmd` once, in `programs`, and gives each its own package. The default package is `programs`, with all of them. A new program needs a line in `packages`.
 - After changing `go.mod` dependencies, update `vendorHash` in `flake.nix`. Set it to `""`, run `nix build`, and copy the `got:` hash from the error. Then delete the `result` symlink the build leaves behind.
 - Format with `nix fmt`.

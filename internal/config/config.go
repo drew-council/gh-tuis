@@ -18,8 +18,9 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/drew-council/gh-stack-tui/internal/desktop"
-	"github.com/drew-council/gh-stack-tui/internal/ui"
+	"github.com/drew-council/gh-tuis/internal/appdir"
+	"github.com/drew-council/gh-tuis/internal/desktop"
+	"github.com/drew-council/gh-tuis/internal/ui"
 )
 
 // Config is the config file. A nil field is unset and leaves the flag's
@@ -66,8 +67,8 @@ func (d *Duration) UnmarshalJSON(b []byte) error {
 }
 
 // Path returns where the config file lives:
-// $XDG_CONFIG_HOME/gh-stack-tui/config.json, else
-// $HOME/.config/gh-stack-tui/config.json, on every OS.
+// $XDG_CONFIG_HOME/gh-tuis/config.json, else
+// $HOME/.config/gh-tuis/config.json, on every OS.
 func Path() (string, error) {
 	dir := os.Getenv("XDG_CONFIG_HOME")
 	// The XDG spec says to ignore a relative path.
@@ -78,7 +79,7 @@ func Path() (string, error) {
 		}
 		dir = filepath.Join(home, ".config")
 	}
-	return filepath.Join(dir, "gh-stack-tui", "config.json"), nil
+	return filepath.Join(dir, appdir.Name, "config.json"), nil
 }
 
 // Load reads the config file at Path.

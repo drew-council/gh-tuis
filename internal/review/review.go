@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/drew-council/gh-stack-tui/internal/github"
+	"github.com/drew-council/gh-tuis/internal/github"
 )
 
 // Need is what a pull request needs from the viewer.

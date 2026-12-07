@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/drew-council/gh-stack-tui/internal/github"
+	"github.com/drew-council/gh-tuis/internal/github"
 )
 
 func TestParseSnooze(t *testing.T) {

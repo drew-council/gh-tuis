@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/drew-council/gh-stack-tui/internal/github"
+	"github.com/drew-council/gh-tuis/internal/github"
 )
 
 var repo = github.Repo{Host: "github.com", Owner: "o", Name: "r"}

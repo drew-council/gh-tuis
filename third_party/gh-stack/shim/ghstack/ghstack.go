@@ -1,5 +1,5 @@
 // Package ghstack is the slice of gh-stack (github.com/github/gh-stack) that
-// gh-stack-tui reads: the stacks gh-stack records for a repository, loaded the
+// gh-tuis reads: the stacks gh-stack records for a repository, loaded the
 // way gh-stack's own commands load them.
 //
 // gh-stack keeps its packages under internal/, and Go lets any import path

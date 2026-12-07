@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/drew-council/gh-stack-tui/internal/github"
+	"github.com/drew-council/gh-tuis/internal/github"
 )
 
 var now = time.Date(2026, 10, 29, 15, 0, 0, 0, time.UTC)

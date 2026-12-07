@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/drew-council/gh-stack-tui/internal/git"
+	"github.com/drew-council/gh-tuis/internal/git"
 )
 
 // Ref names one stack of the stack file.
