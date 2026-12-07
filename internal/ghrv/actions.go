@@ -39,7 +39,8 @@ func (m *Model) command(pr *github.ReviewPR) string {
 
 // startReview opens the PRs under review, each in a tab behind the TUI, in
 // the order to review them: the queue stays in front, to keep picking from.
-// Only a tab that is already open takes the focus: enter on its PR goes to
+// It first requests the viewer's review where nobody is asked by name, and
+// asks what to do where somebody else is: see [Model.claims]. Only a tab that is already open takes the focus: enter on its PR goes to
 // it. Without tabs, reviews run here one after another. When the review
 // command is not installed, the PRs open on GitHub instead.
 func (m *Model) startReview() tea.Cmd {
@@ -63,6 +64,16 @@ func (m *Model) startReview() tea.Cmd {
 	case len(open) == 0:
 		return m.setFlash("no open PR in the selection", true)
 	}
+	claims, contested := m.claims(open)
+	if len(contested) > 0 {
+		m.claim, m.mode = &claimDialog{open: open, several: several, claims: claims}, modeClaim
+		return nil
+	}
+	return tea.Batch(m.sendClaims(claims, false), m.openReviews(open, several))
+}
+
+// openReviews opens the reviews of open, which are open PRs.
+func (m *Model) openReviews(open []review.Item, several bool) tea.Cmd {
 	m.clearSelection()
 	m.rebuild()
 
@@ -157,6 +168,10 @@ func (m Model) applyOpened(msg reviewOpenedMsg) (tea.Model, tea.Cmd) {
 		if msg.skipped > 0 {
 			text += fmt.Sprintf(" · %d already open", msg.skipped)
 		}
+	}
+	if m.claimNote != "" {
+		text += " · " + m.claimNote
+		m.claimNote = ""
 	}
 	return m, m.setFlash(text, false)
 }

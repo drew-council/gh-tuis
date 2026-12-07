@@ -35,6 +35,8 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		return m.handleFilterKey(msg)
 	case modeSnooze:
 		return m.handleSnoozeKey(msg)
+	case modeClaim:
+		return m.handleClaimKey(msg)
 	}
 
 	if m.pendingKey != "" {

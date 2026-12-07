@@ -2,6 +2,7 @@ package github
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -82,7 +83,9 @@ const requestedPR = `{
 		{"createdAt": "2026-10-03T09:30:00Z", "actor": {"login": "amy"},
 			"requestedReviewer": {"__typename": "Team", "slug": "web"}},
 		{"createdAt": "2026-10-03T09:40:00Z", "actor": {"login": "amy"},
-			"requestedReviewer": {"__typename": "User", "login": "bob"}}
+			"requestedReviewer": {"__typename": "User", "login": "bob"}},
+		{"createdAt": "2026-10-03T09:50:00Z", "actor": {"login": "me"},
+			"requestedReviewer": {"__typename": "User", "login": "me"}}
 	]}
 }`
 
@@ -145,7 +148,8 @@ func TestFetchQueue(t *testing.T) {
 		!slices.Equal(seven.RequestedUsers, []string{"bob"}) {
 		t.Fatalf("#7 requests %+v", seven)
 	}
-	// The latest request to the viewer's team, not the later ones to others.
+	// The latest request to the viewer's team, not the later ones to others,
+	// nor the viewer's own.
 	if want := time.Date(2026, 10, 3, 8, 0, 0, 0, time.UTC); !seven.AskedAt.Equal(want) ||
 		seven.AskedBy != "dan" {
 		t.Fatalf("#7 asked %v by %q", seven.AskedAt, seven.AskedBy)
@@ -344,5 +348,22 @@ func TestFetchReviewDetailsCutsLongBodies(t *testing.T) {
 	}
 	if r := []rune(got[7].Body); len(r) != maxBody+1 || r[maxBody] != '…' {
 		t.Fatalf("body is %d runes", len(r))
+	}
+}
+
+// The viewer's own request says when they were asked only when nobody else
+// asked.
+func TestOwnRequestDatesPRWhenAlone(t *testing.T) {
+	var n queueNode
+	err := json.Unmarshal([]byte(`{"number": 3, "timelineItems": {"nodes": [
+		{"createdAt": "2026-10-03T09:50:00Z", "actor": {"login": "me"},
+			"requestedReviewer": {"__typename": "User", "login": "me"}}]}}`), &n)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pr := n.toReviewPR("me", nil)
+	if want := time.Date(2026, 10, 3, 9, 50, 0, 0, time.UTC); !pr.AskedAt.Equal(want) ||
+		pr.AskedBy != "me" {
+		t.Fatalf("asked %v by %q", pr.AskedAt, pr.AskedBy)
 	}
 }

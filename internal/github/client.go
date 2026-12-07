@@ -79,6 +79,15 @@ func partial(err error) bool {
 
 // RequestReviewers asks logins to review PR number.
 func (c *Client) RequestReviewers(ctx context.Context, number int, logins []string) error {
+	return c.reviewers(ctx, "POST", number, logins)
+}
+
+// RemoveReviewers takes back the review requests of logins on PR number.
+func (c *Client) RemoveReviewers(ctx context.Context, number int, logins []string) error {
+	return c.reviewers(ctx, "DELETE", number, logins)
+}
+
+func (c *Client) reviewers(ctx context.Context, method string, number int, logins []string) error {
 	body, err := json.Marshal(map[string][]string{"reviewers": logins})
 	if err != nil {
 		return err
@@ -89,5 +98,5 @@ func (c *Client) RequestReviewers(ctx context.Context, number int, logins []stri
 		c.Repo.Name,
 		number,
 	)
-	return c.rest.DoWithContext(ctx, "POST", path, bytes.NewReader(body), nil)
+	return c.rest.DoWithContext(ctx, method, path, bytes.NewReader(body), nil)
 }

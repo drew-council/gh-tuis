@@ -210,6 +210,8 @@ Snoozes outlive `ghrv` and upgrades. They are kept per repository in a SQLite da
 
 `enter` on a pull request runs `--review-cmd` in a new tab named after it, such as `#123`. `{url}` becomes the pull request's URL and `{pr}` its number. The tab opens behind the queue, which keeps the focus, so you can keep picking. When a tab with that name is already open, `enter` goes to it instead of opening another.
 
+Opening a pull request for review also tells the other reviewers that you have it. When you are not asked by name and nobody else is, `ghrv` requests your review as it opens the pull request. When somebody else is asked by name, a dialog names them and asks first: `review too` requests your review as well, `take over` also takes their requests back, and `cancel` opens nothing. Teams and bots do not count as somebody else. Nothing is requested when you are asked by name already, or have reviewed the pull request.
+
 `enter` with a selection, or on a stack's header, opens every pull request the same way. Tabs open in the order to review them: groups as listed, and each stack from the bottom up. Pull requests that already have a tab are skipped.
 
 Tabs are herdr tabs inside herdr (`HERDR_ENV=1`) and tmux windows inside tmux. Elsewhere, or with `--review-in inline`, the queue is suspended while the reviews run one after another. When the review command's program is not installed, or with `--review-in browser`, the PRs' files open on GitHub instead. Open tabs are checked every two seconds, so a tab you close loses its mark.

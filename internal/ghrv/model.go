@@ -59,6 +59,7 @@ const (
 	modeFilter
 	modeHelp
 	modeSnooze
+	modeClaim
 )
 
 // Model is the root Bubble Tea model.
@@ -81,6 +82,11 @@ type Model struct {
 	snoozeSeq int
 	// snooze is the open snooze dialog.
 	snooze *snoozeDialog
+	// claim is the open dialog about PRs that somebody else reviews.
+	claim *claimDialog
+	// claimNote is what the last claim did, for the report of the review
+	// it came with.
+	claimNote string
 	// details are the details of the PRs looked at so far, by number, and
 	// loadingDetails the ones being fetched.
 	details        map[int]cache.Detail
@@ -282,6 +288,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case reviewOpenedMsg:
 		return m.applyOpened(msg)
+
+	case claimedMsg:
+		return m.applyClaimed(msg)
 
 	case execDoneMsg:
 		if msg.err != nil {

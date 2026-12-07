@@ -21,6 +21,10 @@ type Remote interface {
 	Repository() github.Repo
 	FetchQueue(ctx context.Context, q github.QueueQuery) (*github.Queue, error)
 	FetchReviewDetails(ctx context.Context, numbers []int) (map[int]*github.ReviewDetail, error)
+	// RequestReviewers asks logins to review PR number,
+	// and RemoveReviewers takes their requests back.
+	RequestReviewers(ctx context.Context, number int, logins []string) error
+	RemoveReviewers(ctx context.Context, number int, logins []string) error
 }
 
 // SnoozeStore keeps what the viewer snoozed, across runs and across the TUIs

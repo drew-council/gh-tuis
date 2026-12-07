@@ -1,0 +1,50 @@
+ ╭─ Review queue · acme/auth-service ──────────────────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago ─╮╭─ #304 ───────────────────────────────────────────────────────────╮
+ │      PR    TITLE                                                      AUTHOR   YOU        VIA       REVS   CI        DIFF  ASKED ││                                                                  │
+ │    ● #325  Add structured logging to the gateway                      elena-v  review     platform         ✓  +1840  -220     2d ││ Serve invoices over the billing API                              │
+ │                                                                                                                                  ││  OPEN  mkowalski · opened 1d ago · pushed 1d ago                 │
+ │  ╭ mkowalski · stack #307 · 6 PRs on main                                                              3 for you · start at #303 ││ billing/api → billing/model                                      │
+ │  │ ○ #306  Document the invoice lifecycle                                      draft                       ✓    +96    -3        ││ +322 -1 · 4 files + 1 generated · 3 commits                      │
+ │  │ ● #305  Post invoices to the ledger when they are finalized                 review     go               ●   +198   -14     1d ││ api                                                              │
+ │  │ ● #304  Serve invoices over the billing API                                 review     api go           ✗   +322    -1     1d ││                                                                  │
+ │  │ ● #303  Model invoices and line items                                       re-review  go        ✓1     ✓   +412   -38     3h ││ ── you ───────────────────────────────────────────────────────── │
+ │  │ ○ #302  Add the invoices schema migration                                   approved             ✓1     ✓    +84              ││ review                                                           │
+ │  │ ✓ #301  Extract a money package                                             merged                          +310  -122        ││ mkowalski asked api-readability, go-readability · 1d ago         │
+ │  ╰ main                                                                                                                          ││                                                                  │
+ │                                                                                                                                  ││ ── reviewers ─────────────────────────────────────────────────── │
+ │    ● #318  Cache team membership╭─ Someone else is asked to review ────────────────────────────╮    ✓1 ✗1  ✓   +143   -27     4d ││ ○ tobiasr asked                                                  │
+ │    ● #322  Fix the flaky session│                                                              │           ✓    +12    -4    40m ││                                                                  │
+ │    ● #324  on #318 Drop cached t│ #304 Serve invoices over the billing API                     │           ✓    +58    -9    19h ││ ── checks ────────────────────────────────────────────────────── │
+ │                                 │ review is requested from tobiasr                             │                                 ││ 2 failed · 3 passed                                              │
+ │  ╭ tobiasr · stack #342 · 10 PRs│                                                              │       2 for you · start at #337 ││ ✗ ci / test (ubuntu-latest)                                      │
+ │  │ ┊ 3 PRs  1 in review · 2 draf│   review too  request your review as well                    │                                 ││ ✗ ci / buf breaking                                              │
+█│  │ ● #338  Paginate search resul│ ▸ take over   request your review, and drop theirs           │           ✓   +164   -40     7h ││ 1 bot thread                                                     │
+ │▎ │ ● #337  Search users by name │   cancel      open nothing                                   │    ✓1     ✓   +166   -12     7h ││                                                                  │
+ │  │ ┊ 5 PRs  1 approved · 4 merge│                                                              │                                 ││ ── stack #307 · 4 of 6 ───────────────────────────────────────── │
+ │  ╰ main                         ╰──────────────────────────────────────────────────────────────╯                                 ││ ↑ #305 Post invoices to the ledger when they are finali…  review │
+ │                                                                                                                                  ││ ↓ #303 Model invoices and line items                   re-review │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││ ── description ───────────────────────────────────────────────── │
+ │                                                                                                                                  ││ List, get, and finalize invoices over the billing API.           │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││ The handlers are thin: they check the caller may see the         │
+ │                                                                                                                                  ││ account, then call the billing package from the layer below.     │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││ Before merging                                                   │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││ [✓] buf lint passes                                              │
+ │                                                                                                                                  ││ [ ] buf breaking passes against main                             │
+ │                                                                                                                                  ││ [ ] Docs for ListInvoices paging                                 │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││ ── 4 files + 1 generated ─────────────────────────────────────── │
+ │                                                                                                                                  ││ A api/billing/v1/invoices.proto                              +96 │
+ │                                                                                                                                  ││ A internal/http/invoices.go                                 +132 │
+ │                                                                                                                                  ││ A internal/http/invoices_test.go                             +88 │
+ │                                                                                                                                  ││ M internal/http/router.go                                  +6 -1 │
+ │                                                                                                                                  ││   1 generated file                                      +214 -30 │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││                                                                  │
+ │                                                                                                                                  ││                                                                  │
+ ╰─────────────────────────────────────────────────────────────────────────────── hidden: 1 draft · 1 bot · 1 waiting · 1 approved ─╯╰──────────────────────────────────────────────────────────────────╯
+  ↑/↓ choose  enter confirm  esc cancel

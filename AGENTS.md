@@ -37,6 +37,8 @@ User state MUST NOT go in the cache: a build that changes the cache's schema or 
 
 `ghrv` snoozes a PR or a whole stack (`review.Target`). `review.Snoozes.Apply` hides only PRs that would otherwise wait on the viewer, as `HideSnoozed`. The model reads snoozes through `SnoozeStore` with every queue load, to see other TUIs' snoozes, and writes them synchronously so the next read finds them. `snoozeSeq` drops reads that started before a local change. Tests use `reviewdemo.Snoozes`, which lives in memory.
 
+`ghrv` claims a PR as it opens for review (`internal/ghrv/claim.go`): it requests the viewer's review, so others see the PR is taken. `Model.claims` is the one place that says which PRs need it, and a PR where another person is asked by name goes through the dialog first. The viewer's own request MUST NOT move `AskedAt`, or claiming would reset how long a PR waits. The demo `Remote` remembers requests; tests record them with `requests` in `claim_test.go`.
+
 When `ghrv` brings a PR back for re-review (`review.Classify`): GitHub drops a request by name when the person reviews, and a team's when a member reviews. CODEOWNERS requests a team again when a push touches its files, so a team request after the viewer's approval MUST NOT count as being asked again. `viewerLatestReview` includes comments, so `Mine` prefers the viewer's latest approval or change request.
 
 ## Testing

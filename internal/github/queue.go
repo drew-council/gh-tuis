@@ -347,17 +347,27 @@ func (n *queueNode) toReviewPR(viewer string, teams []string) *ReviewPR {
 		pr.Mine = opinion
 	}
 	// The events are oldest first.
+	// The viewer asking themselves, as ghrv does to take a review,
+	// does not say how long the PR waits: it counts only when nobody else asked.
+	asked := false
 	for _, e := range slices.Backward(n.TimelineItems.Nodes) {
 		a := e.RequestedReviewer
 		if a == nil ||
 			!(a.Typename == "Team" && mine(a.Slug) || a.Login == viewer && viewer != "") {
 			continue
 		}
-		pr.AskedAt = e.CreatedAt
+		self := e.Actor != nil && e.Actor.Login == viewer && a.Login == viewer
+		if asked && self {
+			continue
+		}
+		pr.AskedAt, pr.AskedBy = e.CreatedAt, ""
 		if e.Actor != nil {
 			pr.AskedBy = e.Actor.Login
 		}
-		break
+		if !self {
+			break
+		}
+		asked = true
 	}
 	return pr
 }

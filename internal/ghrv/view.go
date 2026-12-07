@@ -89,11 +89,16 @@ func (m Model) render() string {
 			lines = append(lines, left[i]+right[i])
 		}
 	}
-	if m.mode == modeSnooze {
+	if m.mode == modeSnooze || m.mode == modeClaim {
 		// The dialog sits over the queue, a third of the way down.
 		listW, _ := m.layout()
 		w := min(64, listW-4)
-		box := m.snoozeLines(w)
+		var box []string
+		if m.mode == modeClaim {
+			box = m.claimLines(w)
+		} else {
+			box = m.snoozeLines(w)
+		}
 		top := len(m.noteLines())
 		y := top + max(1, (h+2-len(box))/3)
 		lines = m.overlay(lines, box, (listW-w)/2, y)
@@ -756,6 +761,8 @@ func (m Model) footerText() string {
 		return s.Prompt.Render("/") + m.input.View()
 	case modeSnooze:
 		return s.Hints(w, "↑/↓", "choose", "enter", "snooze", "esc", "cancel")
+	case modeClaim:
+		return s.Hints(w, "↑/↓", "choose", "enter", "confirm", "esc", "cancel")
 	case modeHelp:
 		return s.Hints(
 			w,
@@ -859,6 +866,7 @@ var helpSections = []ui.HelpSection{
 	{Title: "review", Keys: [][2]string{
 		{"enter R", "open review tabs behind the queue"},
 		{"", "on a PR with a tab: go to the tab"},
+		{"", "requests your review, if not asked"},
 		{"space", "mark a PR, or a stack's PRs for you"},
 		{"v", "visual range"},
 		{"o", "open in the browser"},

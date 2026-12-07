@@ -307,3 +307,9 @@ func TestRenderSnoozedStack(t *testing.T) {
 	m := press(t, onPR(t, demoModel(t, 200, 50), 305), "[", "z", "enter", ".")
 	assertScreen(t, press(t, onPR(t, m, 305), "["))
 }
+
+// TestRenderClaimDialog asks about a PR that somebody else is asked to
+// review.
+func TestRenderClaimDialog(t *testing.T) {
+	assertScreen(t, press(t, onPR(t, demoModel(t, 200, 50), 304), "enter", "down"))
+}

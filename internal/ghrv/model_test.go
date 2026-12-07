@@ -65,7 +65,23 @@ func startReview(t *testing.T, m Model) Model {
 	if cmd == nil {
 		t.Fatal("enter started no review")
 	}
-	return update(m, cmd())
+	return deliver(m, cmd)
+}
+
+// deliver runs cmd, and the commands of a batch, and delivers what they
+// report.
+func deliver(m Model, cmd tea.Cmd) Model {
+	if cmd == nil {
+		return m
+	}
+	msg := cmd()
+	if batch, ok := msg.(tea.BatchMsg); ok {
+		for _, c := range batch {
+			m = deliver(m, c)
+		}
+		return m
+	}
+	return update(m, msg)
 }
 
 func TestStartsOnFirstPRForViewer(t *testing.T) {

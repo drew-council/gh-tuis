@@ -25,6 +25,11 @@ type Remote struct {
 	Delay time.Duration
 	// Now is the clock the queue's times are relative to.
 	Now func() time.Time
+
+	mu sync.Mutex
+	// asked and dropped are the review requests made and taken back since
+	// the demo started, by PR number.
+	asked, dropped map[int][]string
 }
 
 func (r *Remote) Repository() github.Repo {
@@ -44,7 +49,56 @@ func (r *Remote) FetchQueue(ctx context.Context, _ github.QueueQuery) (*github.Q
 	if err := r.wait(ctx); err != nil {
 		return nil, err
 	}
-	return Queue(r.Now()), nil
+	queue := Queue(r.Now())
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, pr := range queue.PRs {
+		for _, login := range r.asked[pr.Number] {
+			if login == Viewer {
+				pr.Direct = true
+			} else if !slices.Contains(pr.RequestedUsers, login) {
+				pr.RequestedUsers = append(pr.RequestedUsers, login)
+			}
+		}
+		pr.RequestedUsers = slices.DeleteFunc(pr.RequestedUsers, func(login string) bool {
+			return slices.Contains(r.dropped[pr.Number], login)
+		})
+	}
+	return queue, nil
+}
+
+// RequestReviewers remembers the requests, for the queues fetched later.
+func (r *Remote) RequestReviewers(ctx context.Context, number int, logins []string) error {
+	if err := r.wait(ctx); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.asked == nil {
+		r.asked, r.dropped = map[int][]string{}, map[int][]string{}
+	}
+	r.asked[number] = append(r.asked[number], logins...)
+	r.dropped[number] = slices.DeleteFunc(r.dropped[number], func(login string) bool {
+		return slices.Contains(logins, login)
+	})
+	return nil
+}
+
+// RemoveReviewers remembers the requests taken back.
+func (r *Remote) RemoveReviewers(ctx context.Context, number int, logins []string) error {
+	if err := r.wait(ctx); err != nil {
+		return err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.asked == nil {
+		r.asked, r.dropped = map[int][]string{}, map[int][]string{}
+	}
+	r.dropped[number] = append(r.dropped[number], logins...)
+	r.asked[number] = slices.DeleteFunc(r.asked[number], func(login string) bool {
+		return slices.Contains(logins, login)
+	})
+	return nil
 }
 
 func (r *Remote) FetchReviewDetails(
