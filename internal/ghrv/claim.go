@@ -10,7 +10,6 @@ import (
 	"time"
 
 	tea "charm.land/bubbletea/v2"
-	"charm.land/lipgloss/v2"
 
 	"github.com/drew-council/gh-tuis/internal/github"
 	"github.com/drew-council/gh-tuis/internal/review"
@@ -32,7 +31,7 @@ type claimDialog struct {
 	open    []review.Item
 	several bool
 	claims  []claim
-	choice  int
+	choices ui.Choices
 }
 
 // contested are the claims on PRs that somebody else is asked to review.
@@ -52,10 +51,14 @@ const (
 	claimCancel
 )
 
-var claimChoices = [...][2]string{
-	claimJoin:     {"review too", "request your review as well"},
-	claimTakeOver: {"take over", "request your review, and drop theirs"},
-	claimCancel:   {"cancel", "open nothing"},
+func claimChoices() ui.Choices {
+	items := make([]ui.Choice, claimCancel+1)
+	items[claimJoin] = ui.Choice{Label: "review too", Note: "request your review as well"}
+	items[claimTakeOver] = ui.Choice{
+		Label: "take over", Note: "request your review, and drop theirs",
+	}
+	items[claimCancel] = ui.Choice{Label: "cancel", Note: "open nothing"}
+	return ui.Choices{Items: items}
 }
 
 // claims are the PRs of open that the viewer's review must be requested on
@@ -173,29 +176,25 @@ func (m Model) applyClaimed(msg claimedMsg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(m.setFlash(what, false), refresh)
 }
 
-// handleClaimKey picks what to do about the contested PRs. Enter does it,
-// and anything but cancel then starts the review.
+// handleClaimKey picks what to do about the contested PRs. Enter or a
+// digit does it, and anything but cancel then starts the review.
 func (m Model) handleClaimKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	d := m.claim
-	n := len(claimChoices)
-	switch msg.String() {
+	choice := claimCancel
+	switch key := msg.String(); key {
 	case "esc", "q":
-		d.choice = claimCancel
-	case "up", "k", "ctrl+p", "shift+tab":
-		d.choice = (d.choice + n - 1) % n
-		return m, nil
-	case "down", "j", "ctrl+n", "tab":
-		d.choice = (d.choice + 1) % n
-		return m, nil
-	case "enter":
 	default:
-		return m, nil
+		picked, ok := d.choices.Key(key)
+		if !ok || picked < 0 {
+			return m, nil
+		}
+		choice = picked
 	}
 	m.claim, m.mode = nil, modeNormal
-	if d.choice == claimCancel {
+	if choice == claimCancel {
 		return m, nil
 	}
-	claims := m.sendClaims(d.claims, d.choice == claimTakeOver)
+	claims := m.sendClaims(d.claims, choice == claimTakeOver)
 	open := m.openReviews(d.open, d.several)
 	return m, tea.Batch(claims, open, m.requestDetails())
 }
@@ -221,21 +220,7 @@ func (m Model) claimLines(w int) []string {
 	}
 	body = append(body, "")
 
-	labelW := 0
-	for _, c := range claimChoices {
-		labelW = max(labelW, lipgloss.Width(c[0]))
-	}
-	for i, c := range claimChoices {
-		mark, label := "  ", s.Normal.Render(ui.Pad(c[0], labelW))
-		if i == d.choice {
-			mark = s.Prompt.Render("▸ ")
-		}
-		l := pad(mark + label + "  " + s.Dim.Render(c[1]))
-		if i == d.choice {
-			l = ui.Shade(s.Lift(l), s.CursorBg)
-		}
-		body = append(body, l)
-	}
+	body = append(body, d.choices.Lines(s, inner)...)
 	body = append(body, "")
 	title := "Someone else is asked to review"
 	return ui.Panel(w, s.Prompt, s.Title.Render(title), "", "", body, len(body))

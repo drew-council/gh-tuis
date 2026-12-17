@@ -11,12 +11,12 @@
  │  │ ✓ #301  Extract│ #303 Model invoices and line items                           │ +310  -122        ││ you requested changes 2d ago · 2 commits since       │
  │  ╰ main           │ leaves the queue until it wakes                              │                   ││                                                      │
  │                   │                                                              │                   ││ ── reviewers ─────────────────────────────────────── │
- │    ● #318  Cache t│   1 hour            until 4:00 pm                            │ +143   -27     4d ││ ✓ tobiasr approved 1d ago                            │
- │    ● #322  Fix the│   4 hours           until 7:00 pm                            │  +12    -4    40m ││                                                      │
- │    ● #324  on #318│   tomorrow morning  until tomorrow 9:00 am                   │  +58    -9    19h ││ ── checks ────────────────────────────────────────── │
- │                   │   3 days            until Sun 3:00 pm                        │                   ││ 4 passed                                             │
- │  ╭ tobiasr · stack│   monday morning    until Mon 9:00 am                        │ou · start at #337 ││ 2 unresolved threads                                 │
- │  │ ┊ 3 PRs  1 in r│   2 weeks           until Nov 12 3:00 pm                     │                   ││                                                      │
+ │    ● #318  Cache t│   1  1 hour            until 4:00 pm                         │ +143   -27     4d ││ ✓ tobiasr approved 1d ago                            │
+ │    ● #322  Fix the│   2  4 hours           until 7:00 pm                         │  +12    -4    40m ││                                                      │
+ │    ● #324  on #318│   3  tomorrow morning  until tomorrow 9:00 am                │  +58    -9    19h ││ ── checks ────────────────────────────────────────── │
+ │                   │   4  3 days            until Sun 3:00 pm                     │                   ││ 4 passed                                             │
+ │  ╭ tobiasr · stack│   5  monday morning    until Mon 9:00 am                     │ou · start at #337 ││ 2 unresolved threads                                 │
+ │  │ ┊ 3 PRs  1 in r│   6  2 weeks           until Nov 12 3:00 pm                  │                   ││                                                      │
  │  │ ● #338  Paginat│                                                              │ +164   -40     7h ││ ── stack #307 · 3 of 6 ───────────────────────────── │
  │▎ │ ● #337  Search │ > 1d12h                                   until Sat 3:00 am  │ +166   -12     7h ││ ↑ #304 Serve invoices over the billing API    review │
  │  │ ┊ 5 PRs  1 appr│                                                              │                   ││ ↓ #302 Add the invoices schema migration    approved │
@@ -37,4 +37,4 @@
  │                                                                                                      ││ A internal/billing/invoice.go                   +148 │
  │                                                                                                      ││ A internal/billing/invoice_test.go              +163 │
  ╰─────────────────────────────────────────────────── hidden: 1 draft · 1 bot · 1 waiting · 1 approved ─╯╰───────────────────────────────────────────────── ↓3 ─╯
-  ↑/↓ choose  enter snooze  esc cancel
+  tab presets  enter snooze  esc cancel

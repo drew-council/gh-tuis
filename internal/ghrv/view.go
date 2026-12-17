@@ -760,9 +760,17 @@ func (m Model) footerText() string {
 	case modeFilter:
 		return s.Prompt.Render("/") + m.input.View()
 	case modeSnooze:
-		return s.Hints(w, "↑/↓", "choose", "enter", "snooze", "esc", "cancel")
+		if m.snooze.typing {
+			return s.Hints(w, "tab", "presets", "enter", "snooze", "esc", "cancel")
+		}
+		return s.Hints(
+			w, "↑/↓", "choose", m.snooze.presets.Keys(), "pick", "tab", "type",
+			"enter", "snooze", "esc", "cancel",
+		)
 	case modeClaim:
-		return s.Hints(w, "↑/↓", "choose", "enter", "confirm", "esc", "cancel")
+		return s.Hints(
+			w, "↑/↓", "choose", m.claim.choices.Keys(), "pick", "enter", "confirm", "esc", "cancel",
+		)
 	case modeHelp:
 		return s.Hints(
 			w,

@@ -25,10 +25,13 @@ type snoozeDialog struct {
 	subject, about string
 	// asleep is when the targets wake already, zero when none sleeps.
 	asleep time.Time
+	// presets are the durations to pick from, one for each of
+	// snoozePresets.
+	presets ui.Choices
+	// input takes a typed duration while typing is set. Digits pick a
+	// preset otherwise, and any other text starts typing.
 	input  textinput.Model
-	// preset is the hovered preset, which enter takes while nothing is
-	// typed.
-	preset int
+	typing bool
 	err    string
 }
 
@@ -104,54 +107,87 @@ func (m *Model) openSnooze() tea.Cmd {
 			d.asleep = w
 		}
 	}
+	for _, p := range snoozePresets {
+		d.presets.Items = append(d.presets.Items, ui.Choice{Label: p.label})
+	}
 	d.input = textinput.New()
 	d.input.Prompt = ""
 	d.input.CharLimit = 24
-	d.input.Placeholder = "or type 90m, 3d, fri…"
-	d.input.SetWidth(24)
+	d.input.SetWidth(32)
 	d.input.SetStyles(m.input.Styles())
+	d.setTyping(false)
 	m.snooze, m.mode = d, modeSnooze
+	return nil
+}
+
+// setTyping moves the focus to the typed duration, or back to the presets.
+func (d *snoozeDialog) setTyping(on bool) tea.Cmd {
+	d.typing, d.presets.Blurred, d.err = on, on, ""
+	if !on {
+		d.input.SetValue("")
+		d.input.Placeholder = "tab to type 90m, 3d, fri…"
+		d.input.Blur()
+		return nil
+	}
+	d.input.Placeholder = "90m, 3d, fri…"
 	return d.input.Focus()
 }
 
-// handleSnoozeKey picks a preset or edits the typed duration. Enter snoozes
-// for what is typed, else for the hovered preset.
+// handleSnoozeKey picks a preset or edits the typed duration. Enter or a
+// digit snoozes for a preset; while typing, enter snoozes for what is
+// typed. Tab and the arrows move between the presets and the typed
+// duration.
 func (m Model) handleSnoozeKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	d := m.snooze
-	move := func(delta int) {
-		n := len(snoozePresets)
-		d.preset = (d.preset + delta + n) % n
-		d.input.SetValue("")
-		d.err = ""
-	}
-	switch msg.String() {
-	case "esc":
+	key := msg.String()
+	last := len(d.presets.Items) - 1
+	text := ""
+	switch {
+	case key == "esc":
 		m.closeSnooze()
 		return m, nil
-	case "up", "ctrl+p", "shift+tab":
-		move(-1)
-		return m, nil
-	case "down", "ctrl+n", "tab":
-		move(1)
-		return m, nil
-	case "enter":
-		text := strings.TrimSpace(d.input.Value())
-		if text == "" {
-			text = snoozePresets[d.preset].text
+	case d.typing:
+		switch key {
+		case "tab", "down", "ctrl+n":
+			d.presets.Cursor = 0
+			return m, d.setTyping(false)
+		case "shift+tab", "up", "ctrl+p":
+			d.presets.Cursor = last
+			return m, d.setTyping(false)
+		case "enter":
+			text = d.input.Value()
+		default:
+			var cmd tea.Cmd
+			d.input, cmd = d.input.Update(msg)
+			d.err = ""
+			return m, cmd
 		}
-		wakes, err := review.ParseSnooze(text, m.now())
-		if err != nil {
-			d.err = err.Error()
+	case key == "tab",
+		(key == "down" || key == "ctrl+n") && d.presets.Cursor == last,
+		(key == "up" || key == "ctrl+p" || key == "shift+tab") && d.presets.Cursor == 0:
+		return m, d.setTyping(true)
+	default:
+		picked, ok := d.presets.Key(key)
+		if !ok && msg.Text != "" {
+			// Typing starts with the key that starts it.
+			focus := d.setTyping(true)
+			var cmd tea.Cmd
+			d.input, cmd = d.input.Update(msg)
+			return m, tea.Batch(focus, cmd)
+		}
+		if picked < 0 {
 			return m, nil
 		}
-		m.closeSnooze()
-		cmd := m.applySnooze(d.targets, wakes)
-		return m, tea.Batch(cmd, m.requestDetails())
+		text = snoozePresets[picked].text
 	}
-	var cmd tea.Cmd
-	d.input, cmd = d.input.Update(msg)
-	d.err = ""
-	return m, cmd
+	wakes, err := review.ParseSnooze(text, m.now())
+	if err != nil {
+		d.err = err.Error()
+		return m, nil
+	}
+	m.closeSnooze()
+	cmd := m.applySnooze(d.targets, wakes)
+	return m, tea.Batch(cmd, m.requestDetails())
 }
 
 func (m *Model) closeSnooze() {
@@ -300,29 +336,21 @@ func (m Model) snoozeLines(w int) []string {
 	}
 	body = append(body, "")
 
-	typed := strings.TrimSpace(d.input.Value())
-	labelW := 0
-	for _, p := range snoozePresets {
-		labelW = max(labelW, lipgloss.Width(p.label))
-	}
+	presets := d.presets
+	presets.Items = slices.Clone(presets.Items)
 	for i, p := range snoozePresets {
 		wakes, _ := review.ParseSnooze(p.text, now)
-		hovered := i == d.preset && typed == ""
-		mark, label := "  ", s.Normal.Render(ui.Pad(p.label, labelW))
-		if hovered {
-			mark = s.Prompt.Render("▸ ")
-		}
-		l := pad(mark + label + "  " + s.Dim.Render("until "+wakeLabel(now, wakes)))
-		if hovered {
-			l = ui.Shade(s.Lift(l), s.CursorBg)
-		}
-		body = append(body, l)
+		presets.Items[i].Note = "until " + wakeLabel(now, wakes)
 	}
+	body = append(body, presets.Lines(s, inner)...)
 	body = append(body, "")
 
 	field := s.Prompt.Render("> ") + d.input.View()
+	if !d.typing {
+		field = s.Subtle.Render("> ") + d.input.View()
+	}
 	right := ""
-	if typed != "" {
+	if typed := strings.TrimSpace(d.input.Value()); typed != "" {
 		if wakes, err := review.ParseSnooze(typed, now); err == nil {
 			right = s.Dim.Render("until " + wakeLabel(now, wakes))
 		}

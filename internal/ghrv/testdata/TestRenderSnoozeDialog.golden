@@ -14,14 +14,14 @@
  │    ● #318  Cache team membership│ #325 Add structured logging to the gateway                   │    ✓1 ✗1  ✓   +143   -27     4d ││ 4 passed                                                         │
  │    ● #322  Fix the flaky session│ leaves the queue until it wakes                              │           ✓    +12    -4    40m ││                                                                  │
  │    ● #324  on #318 Drop cached t│                                                              │           ✓    +58    -9    19h ││ ── description ───────────────────────────────────────────────── │
- │                                 │   1 hour            until 4:00 pm                            │                                 ││ Why                                                              │
- │  ╭ tobiasr · stack #342 · 10 PRs│   4 hours           until 7:00 pm                            │       2 for you · start at #337 ││                                                                  │
-█│  │ ┊ 3 PRs  1 in review · 2 draf│ ▸ tomorrow morning  until tomorrow 9:00 am                   │                                 ││ The gateway logs with fmt.Printf, a line here and a line there,  │
- │  │ ● #338  Paginate search resul│   3 days            until Sun 3:00 pm                        │           ✓   +164   -40     7h ││ and nothing ties the lines of one request together.              │
- │▎ │ ● #337  Search users by name │   monday morning    until Mon 9:00 am                        │    ✓1     ✓   +166   -12     7h ││                                                                  │
- │  │ ┊ 5 PRs  1 approved · 4 merge│   2 weeks           until Nov 12 3:00 pm                     │                                 ││ What                                                             │
+ │                                 │   1  1 hour            until 4:00 pm                         │                                 ││ Why                                                              │
+ │  ╭ tobiasr · stack #342 · 10 PRs│   2  4 hours           until 7:00 pm                         │       2 for you · start at #337 ││                                                                  │
+█│  │ ┊ 3 PRs  1 in review · 2 draf│ ▸ 3  tomorrow morning  until tomorrow 9:00 am                │                                 ││ The gateway logs with fmt.Printf, a line here and a line there,  │
+ │  │ ● #338  Paginate search resul│   4  3 days            until Sun 3:00 pm                     │           ✓   +164   -40     7h ││ and nothing ties the lines of one request together.              │
+ │▎ │ ● #337  Search users by name │   5  monday morning    until Mon 9:00 am                     │    ✓1     ✓   +166   -12     7h ││                                                                  │
+ │  │ ┊ 5 PRs  1 approved · 4 merge│   6  2 weeks           until Nov 12 3:00 pm                  │                                 ││ What                                                             │
  │  ╰ main                         │                                                              │                                 ││                                                                  │
- │                                 │ > or type 90m, 3d, fri…                                      │                                 ││ Every request now logs once, with log/slog:                      │
+ │                                 │ > tab to type 90m, 3d, fri…                                  │                                 ││ Every request now logs once, with log/slog:                      │
  │                                 │                                                              │                                 ││                                                                  │
  │                                 ╰──────────────────────────────────────────────────────────────╯                                 ││ • the route and the caller                                       │
  │                                                                                                                                  ││ • the status, and how long it took                               │
@@ -47,4 +47,4 @@
  │                                                                                                                                  ││ M internal/gateway/handlers/login.go                     +22 -14 │
  │                                                                                                                                  ││ M internal/gateway/handlers/logout.go                      +9 -7 │
  ╰─────────────────────────────────────────────────────────────────────────────── hidden: 1 draft · 1 bot · 1 waiting · 1 approved ─╯╰───────────────────────────────────────────────────────────── ↓4 ─╯
-  ↑/↓ choose  enter snooze  esc cancel
+  ↑/↓ choose  1-6 pick  tab type  enter snooze  esc cancel

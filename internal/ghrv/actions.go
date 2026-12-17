@@ -66,7 +66,10 @@ func (m *Model) startReview() tea.Cmd {
 	}
 	claims, contested := m.claims(open)
 	if len(contested) > 0 {
-		m.claim, m.mode = &claimDialog{open: open, several: several, claims: claims}, modeClaim
+		m.claim = &claimDialog{
+			open: open, several: several, claims: claims, choices: claimChoices(),
+		}
+		m.mode = modeClaim
 		return nil
 	}
 	return tea.Batch(m.sendClaims(claims, false), m.openReviews(open, several))

@@ -108,6 +108,8 @@ func press(t *testing.T, m Model, keys ...string) Model {
 			msg = tea.KeyPressMsg{Code: tea.KeyDown}
 		case "up":
 			msg = tea.KeyPressMsg{Code: tea.KeyUp}
+		case "tab":
+			msg = tea.KeyPressMsg{Code: tea.KeyTab}
 		default:
 			msg = tea.KeyPressMsg{Code: []rune(k)[0], Text: k}
 		}
@@ -299,7 +301,7 @@ func TestRenderSnoozeDialog(t *testing.T) {
 
 // TestRenderSnoozeTyped previews a typed duration, and the presets give way.
 func TestRenderSnoozeTyped(t *testing.T) {
-	assertScreen(t, typed(t, press(t, onPR(t, demoModel(t, 160, 40), 303), "z"), "1d12h"))
+	assertScreen(t, typed(t, press(t, onPR(t, demoModel(t, 160, 40), 303), "z", "tab"), "1d12h"))
 }
 
 // TestRenderSnoozedStack shows a snoozed stack among the hidden PRs.

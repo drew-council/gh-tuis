@@ -50,12 +50,32 @@ func TestSnoozeTyped(t *testing.T) {
 		t.Fatalf("a bad duration should keep the dialog with an error, mode %v", m.mode)
 	}
 	m = press(t, m, "esc")
-	m = typed(t, press(t, m, "z"), "3d")
+	m = typed(t, press(t, m, "z", "tab"), "3d")
 	m = press(t, m, "enter")
 	if got := snoozes(m).All()[review.Target{Number: 325}]; !got.Equal(
 		testNow.Add(72 * time.Hour),
 	) {
 		t.Fatalf("snoozed until %v", got)
+	}
+}
+
+// A digit snoozes for its preset at once, and a letter starts typing.
+func TestSnoozeKeys(t *testing.T) {
+	m := press(t, demoModel(t, 200, 50), "z", "4")
+	if got := snoozes(m).All()[review.Target{Number: 325}]; m.mode != modeNormal ||
+		!got.Equal(testNow.Add(72*time.Hour)) {
+		t.Fatalf("4 should snooze for 3 days: mode %v, until %v", m.mode, got)
+	}
+	m = typed(t, press(t, m, "z"), "fri")
+	if !m.snooze.typing || m.snooze.input.Value() != "fri" {
+		t.Fatalf("typing %v, typed %q", m.snooze.typing, m.snooze.input.Value())
+	}
+	m = press(t, m, "up", "up", "up")
+	if m.snooze.typing || m.snooze.presets.Cursor != 3 {
+		t.Fatalf("typing %v, cursor %d", m.snooze.typing, m.snooze.presets.Cursor)
+	}
+	if m = press(t, m, "9"); m.mode != modeSnooze {
+		t.Fatal("9 picks nothing of six presets")
 	}
 }
 

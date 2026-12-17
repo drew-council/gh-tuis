@@ -16,9 +16,9 @@
  │    ● #324  on #318 Drop cached t│ #304 Serve invoices over the billing API                     │           ✓    +58    -9    19h ││ ── checks ────────────────────────────────────────────────────── │
  │                                 │ review is requested from tobiasr                             │                                 ││ 2 failed · 3 passed                                              │
  │  ╭ tobiasr · stack #342 · 10 PRs│                                                              │       2 for you · start at #337 ││ ✗ ci / test (ubuntu-latest)                                      │
- │  │ ┊ 3 PRs  1 in review · 2 draf│   review too  request your review as well                    │                                 ││ ✗ ci / buf breaking                                              │
-█│  │ ● #338  Paginate search resul│ ▸ take over   request your review, and drop theirs           │           ✓   +164   -40     7h ││ 1 bot thread                                                     │
- │▎ │ ● #337  Search users by name │   cancel      open nothing                                   │    ✓1     ✓   +166   -12     7h ││                                                                  │
+ │  │ ┊ 3 PRs  1 in review · 2 draf│   1  review too  request your review as well                 │                                 ││ ✗ ci / buf breaking                                              │
+█│  │ ● #338  Paginate search resul│ ▸ 2  take over   request your review, and drop theirs        │           ✓   +164   -40     7h ││ 1 bot thread                                                     │
+ │▎ │ ● #337  Search users by name │   3  cancel      open nothing                                │    ✓1     ✓   +166   -12     7h ││                                                                  │
  │  │ ┊ 5 PRs  1 approved · 4 merge│                                                              │                                 ││ ── stack #307 · 4 of 6 ───────────────────────────────────────── │
  │  ╰ main                         ╰──────────────────────────────────────────────────────────────╯                                 ││ ↑ #305 Post invoices to the ledger when they are finali…  review │
  │                                                                                                                                  ││ ↓ #303 Model invoices and line items                   re-review │
@@ -47,4 +47,4 @@
  │                                                                                                                                  ││                                                                  │
  │                                                                                                                                  ││                                                                  │
  ╰─────────────────────────────────────────────────────────────────────────────── hidden: 1 draft · 1 bot · 1 waiting · 1 approved ─╯╰──────────────────────────────────────────────────────────────────╯
-  ↑/↓ choose  enter confirm  esc cancel
+  ↑/↓ choose  1-3 pick  enter confirm  esc cancel

@@ -182,7 +182,7 @@ Some requests are not yours to act on now, and the queue leaves them out: drafts
 
 ### Snoozing
 
-`z` puts a request off for a while. A dialog offers durations, from an hour to two weeks, each with the time it ends. You can also type one, such as `90m`, `4h`, `1d12h`, `2w`, `tomorrow`, or `fri`. Tomorrow and weekdays end at 9 in the morning. A snoozed pull request leaves the queue until then, and comes back with a word on the status line, even when GitHub is out of reach.
+`z` puts a request off for a while. A dialog offers durations, from an hour to two weeks, each with the time it ends. Press a duration's number to pick it. You can also type one, such as `90m`, `4h`, `1d12h`, `2w`, `tomorrow`, or `fri`; `tab` or a letter starts typing. Tomorrow and weekdays end at 9 in the morning. A snoozed pull request leaves the queue until then, and comes back with a word on the status line, even when GitHub is out of reach.
 
 `z` snoozes the selection, else the pull request under the cursor. On a stack's header it snoozes the whole stack, including pull requests added to it later. `.` shows what is snoozed, and until when. `Z` wakes it early. Waking a pull request also wakes its stack.
 

@@ -9,7 +9,7 @@ Agents MAY update this file without asking. When a change makes something here w
 - `cmd/ghst`, `cmd/ghrv`: the programs. They parse flags and wire the packages below; nothing else belongs there.
 - `internal/ghst`: `ghst`'s model, key handling, and rendering.
 - `internal/ghrv`: `ghrv`'s model, key handling, and rendering.
-- `internal/ui`: what the TUIs share: the palette and styles, panels, key hints, the help screen, Markdown rendering, and the clipboard and browser commands. `internal/ui/uitest` compares screens to golden files.
+- `internal/ui`: what the TUIs share: the palette and styles, panels, key hints, dialog choices, the help screen, Markdown rendering, and the clipboard and browser commands. `internal/ui/uitest` compares screens to golden files.
 - `internal/desktop`: the clipboard, the browser, herdr and tmux tabs, and where reviews open.
 - `internal/github`: GraphQL and REST queries: PR, CI, and reviewer state for `ghst`, the review queue and GitHub's stacks for `ghrv`.
 - `internal/review`: what each PR of a review queue needs from the viewer, and how the queue groups into stacks. No I/O.
@@ -24,6 +24,8 @@ Agents MAY update this file without asking. When a change makes something here w
 Code both TUIs need goes in `internal/ui` or `internal/desktop`, not in one TUI's package. A program MUST NOT be built from the other's packages: `ghrv` does not link `internal/stack` or gh-stack. `internal/imports_test.go` checks this; a new package only one program owns needs a line there.
 
 Both TUIs ask `desktop.Reviews` where a review opens: a tab, the TUI's own terminal, or GitHub when the review command's program is not on PATH. It checks at the moment of the review, so installing tuicr takes effect without a restart. Tests MUST set `Reviews.Installed`, or they depend on the machine's PATH.
+
+A dialog that asks to pick one of several options MUST list them with `ui.Choices`, which numbers them and binds keys 1 to 9.
 
 `ghst`'s model reads stacks through the `Local` interface and PRs through `Remote` (`internal/ghst/sources.go`). `ghrv`'s model reads its queue through its own `Remote` (`internal/ghrv/sources.go`) and opens reviews through `desktop.Reviews`. `stack.Source`, `github.Client`, and the herdr and tmux tabs are the real ones and `internal/demo` holds the fake ones. A model MUST NOT check for the demo. Add a method to an interface instead.
 
