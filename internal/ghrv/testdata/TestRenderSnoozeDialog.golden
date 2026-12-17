@@ -37,8 +37,8 @@
  │                                                                                                                                  ││ │ Large because it touches every handler.                        │
  │                                                                                                                                  ││                                                                  │
  │                                                                                                                                  ││ The first commit adds the middleware and is the one to read      │
- │                                                                                                                                  ││ closely. The rest is mechanical. See the logging guide           │
- │                                                                                                                                  ││ https://example.com/guides/logging for the field names.          │
+ │                                                                                                                                  ││ closely. The rest is mechanical. See the logging guide for the   │
+ │                                                                                                                                  ││ field names.                                                     │
  │                                                                                                                                  ││                                                                  │
  │                                                                                                                                  ││ ── 24 files ──────────────────────────────────────────────────── │
  │                                                                                                                                  ││ A internal/gateway/logging.go                               +164 │

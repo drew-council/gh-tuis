@@ -61,3 +61,40 @@ func TestMarkdownFitsWidthAndStyles(t *testing.T) {
 		t.Fatalf("no text should render no lines, got %q", got)
 	}
 }
+
+// A link shows as a label that fits on a line and has no scheme, and its
+// hyperlink holds the whole URL.
+func TestMarkdownLinks(t *testing.T) {
+	long := "https://github.com/acme/auth-service/blob/main/internal/gateway/handlers/login.go#L120-L180"
+	pr := "https://github.com/acme/auth-service/pull/412"
+	body := "See " + long + " and <" + pr + ">, or [the guide](" + long + ")."
+	lines := NewStyles(true).Markdown(body, 40)
+	want := []string{
+		"See github.com/…/login.go#L120-L180 and",
+		"acme/auth-service#412, or the guide.",
+	}
+	if got := plain(lines); !slices.Equal(got, want) {
+		t.Fatalf("got:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	// glamour ends the sequence with BEL.
+	joined := strings.Join(lines, "\n")
+	for u, want := range map[string]int{long: 2, pr: 1} {
+		if n := strings.Count(joined, ";"+u+"\a"); n != want {
+			t.Errorf("%d hyperlinks to %s, want %d", n, u, want)
+		}
+	}
+}
+
+func TestLinkLabel(t *testing.T) {
+	for _, tc := range []struct{ raw, want string }{
+		{"https://example.com/guides/logging/", "example.com/guides/logging"},
+		{"https://www.example.com/a?x=1#top", "example.com/a?…#top"},
+		{"https://github.com/acme/web/issues/7", "acme/web#7"},
+		{"https://example.com/a/very/long/path/to/some/file.go", "example.com/…/file.go"},
+		{"mailto:dev@example.com", "dev@example.com"},
+	} {
+		if got := linkLabel(tc.raw, 30); got != tc.want {
+			t.Errorf("%s: %q, want %q", tc.raw, got, tc.want)
+		}
+	}
+}

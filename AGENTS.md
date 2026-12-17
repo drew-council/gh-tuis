@@ -25,6 +25,8 @@ Code both TUIs need goes in `internal/ui` or `internal/desktop`, not in one TUI'
 
 Both TUIs ask `desktop.Reviews` where a review opens: a tab, the TUI's own terminal, or GitHub when the review command's program is not on PATH. It checks at the moment of the review, so installing tuicr takes effect without a restart. Tests MUST set `Reviews.Installed`, or they depend on the machine's PATH.
 
+`ui.Markdown` runs glamour's renderer in its own goldmark pipeline, so it can show each link as a short label without a scheme, with the whole URL in an OSC 8 hyperlink. A URL printed as text wraps, and a terminal that does not get the hyperlink, such as Ghostty behind herdr, opens only the first line's part. Do not go back to `glamour.NewTermRenderer`.
+
 A dialog that asks to pick one of several options MUST list them with `ui.Choices`, which numbers them and binds keys 1 to 9.
 
 `ghst`'s model reads stacks through the `Local` interface and PRs through `Remote` (`internal/ghst/sources.go`). `ghrv`'s model reads its queue through its own `Remote` (`internal/ghrv/sources.go`) and opens reviews through `desktop.Reviews`. `stack.Source`, `github.Client`, and the herdr and tmux tabs are the real ones and `internal/demo` holds the fake ones. A model MUST NOT check for the demo. Add a method to an interface instead.
