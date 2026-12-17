@@ -1,4 +1,4 @@
- ╭─ Review queue · acme/auth-service ──────────────────────────────────────────────────────── ↻ 1s ago ─╮╭──────────────────────────────────────────────────────╮
+ ╭─ Review queue · acme/auth-service ──────────────────────────────────────────── ↻ 1s ago · notify on ─╮╭──────────────────────────────────────────────────────╮
  │                                                                                                      ││                                                      │
  │ ✓ Nothing waits on your review.                                                                      ││                                                      │
  │   2 requests are left out as drafts, bots, snoozed, or already reviewed. Press . to show them.       ││                                                      │

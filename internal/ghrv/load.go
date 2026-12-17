@@ -15,6 +15,7 @@ import (
 	"github.com/drew-council/gh-tuis/internal/desktop"
 	"github.com/drew-council/gh-tuis/internal/github"
 	"github.com/drew-council/gh-tuis/internal/review"
+	"github.com/drew-council/gh-tuis/internal/ui"
 )
 
 type (
@@ -245,14 +246,59 @@ func (m *Model) announce(before map[int]struct{}, woke bool) tea.Cmd {
 	if woke {
 		one, several = "awake: #%d %s", "%d snoozed PRs are back"
 	}
+	var flash tea.Cmd
 	switch len(arrived) {
 	case 0:
 		return nil
 	case 1:
 		it := arrived[0]
-		return m.setFlash(fmt.Sprintf(one, it.Number, it.PR.Title), false)
+		flash = m.setFlash(fmt.Sprintf(one, it.Number, it.PR.Title), false)
+	default:
+		flash = m.setFlash(fmt.Sprintf(several, len(arrived)), false)
 	}
-	return m.setFlash(fmt.Sprintf(several, len(arrived)), false)
+	return tea.Batch(flash, m.notifyArrived(arrived, woke))
+}
+
+// notifyShown is how many PRs a notification lists before it counts the
+// rest.
+const notifyShown = 5
+
+// notifyArrived shows a desktop notification of arrived, unless
+// notifications are off.
+func (m *Model) notifyArrived(arrived []review.Item, woke bool) tea.Cmd {
+	if !m.notify {
+		return nil
+	}
+	repo := m.opts.Repo.Owner + "/" + m.opts.Repo.Name
+	var title, body string
+	if len(arrived) == 1 {
+		pr := arrived[0].PR
+		title = fmt.Sprintf("#%d %s", pr.Number, pr.Title)
+		body = pr.Author + " asks for your review in " + repo
+		if woke {
+			body = "Back from snooze in " + repo
+		}
+	} else {
+		title = fmt.Sprintf("%d new review requests in %s", len(arrived), repo)
+		if woke {
+			title = fmt.Sprintf("%d snoozed PRs are back in %s", len(arrived), repo)
+		}
+		var lines []string
+		for _, it := range arrived[:min(len(arrived), notifyShown)] {
+			lines = append(lines, fmt.Sprintf("#%d %s (%s)", it.Number, it.PR.Title, it.PR.Author))
+		}
+		if rest := len(arrived) - notifyShown; rest > 0 {
+			lines = append(lines, fmt.Sprintf("and %d more", rest))
+		}
+		body = strings.Join(lines, "\n")
+	}
+	n := m.opts.Notifier
+	return func() tea.Msg {
+		if err := n.Notify(title, body); err != nil {
+			return ui.FlashMsg{Text: "notify: " + ui.FirstLine(err.Error()), Err: true}
+		}
+		return nil
+	}
 }
 
 // wakeDue brings back the snoozed PRs whose time has come. GitHub may be

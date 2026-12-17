@@ -1,4 +1,4 @@
- ╭─ Review queue · acme/auth-service ──────────────────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago ─╮╭─ Stack #342 ─────────────────────────────────────────────────────╮
+ ╭─ Review queue · acme/auth-service ──────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago · notify on ─╮╭─ Stack #342 ─────────────────────────────────────────────────────╮
  │      PR    TITLE                                                      AUTHOR   YOU        VIA       REVS   CI        DIFF  ASKED ││                                                                  │
  │    ● #325  Add structured logging to the gateway                      elena-v  review     platform         ✓  +1840  -220     2d ││ tobiasr · 10 PRs on main                                         │
  │                                                                                                                                  ││ 2 PRs wait on you · +330 -52 in 7 files                          │

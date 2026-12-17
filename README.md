@@ -28,6 +28,7 @@ Both programs read defaults from `$XDG_CONFIG_HOME/gh-tuis/config.json`, else `~
     "teams": ["platform"],
     "drafts": false,
     "bots": false,
+    "notify": true,
     "interval": "30s",
     "poll": "2s"
   }
@@ -131,14 +132,14 @@ GitHub results are kept in a SQLite database under the user cache directory (`~/
 `ghrv` lists the open pull requests of a repository that wait on your review, and opens them in [tuicr](https://github.com/agavra/tuicr) tabs.
 
 ```sh
-go run ./cmd/ghrv [-C dir] [--team slug]... [--drafts] [--bots] [--interval 30s] [--poll 2s] [--review-cmd 'tuicr pr {url}'] [--review-in auto]
+go run ./cmd/ghrv [-C dir] [--team slug]... [--drafts] [--bots] [--notify] [--interval 30s] [--poll 2s] [--review-cmd 'tuicr pr {url}'] [--review-in auto]
 ```
 
 `go run ./cmd/ghrv demo` shows a made-up queue, to try the UI. Its tabs are made up too, so reviews open nothing.
 
 The queue holds the pull requests of the working directory's repository where review is requested from you by name or from one of your teams. Your own pull requests are left out. `--team` takes only the requests to that team, plus those to you by name; repeat it for several teams.
 
-The queue is refetched every 30 seconds and never blocks input. A new request is announced on the status line. At startup the last known queue shows at once, with `cached 5m ago` in the header, until GitHub answers.
+The queue is refetched every 30 seconds and never blocks input. A new request is announced on the status line. It also shows a desktop notification, as does a snoozed pull request that wakes. Notifications go through D-Bus, else `notify-send`, on Linux, and Notification Center on macOS. `n` mutes them and turns them back on; the queue's header says `notify on` or `muted`. `--notify=false` starts muted. At startup the last known queue shows at once, with `cached 5m ago` in the header, until GitHub answers.
 
 ### Reading the queue
 
@@ -201,6 +202,7 @@ Snoozes outlive `ghrv` and upgrades. They are kept per repository in a SQLite da
 | mouse | wheel scrolls either panel, click moves the cursor | `/` | filter by author, title, number, branch, team, or label |
 | | | `z` / `Z` | snooze / wake |
 | | | `ctrl+r` | refresh now |
+| | | `n` | mute or unmute desktop notifications |
 | | | `esc` | clear the selection, then the filter |
 | | | `?` / `q` | help / quit |
 

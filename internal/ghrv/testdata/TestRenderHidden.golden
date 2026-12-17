@@ -1,4 +1,4 @@
- ╭─ Review queue · acme/auth-service ──────────────────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago ─╮╭─ Stack #342 · 5 folded PRs ──────────────────────────────────────╮
+ ╭─ Review queue · acme/auth-service ──────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago · notify on ─╮╭─ Stack #342 · 5 folded PRs ──────────────────────────────────────╮
  │      PR    TITLE                                                   AUTHOR      YOU        VIA       REVS   CI        DIFF  ASKED ││                                                                  │
  │    ○ #329  Bump golang.org/x/crypto from 0.38.0 to 0.39.0          dependabot  bot        go               ✓     +6    -6     3d ││ ○ #336 Rank exact matches first                         approved │
  │                                                                                                                                  ││ ✓ #335 Backfill the index from Postgres                   merged │

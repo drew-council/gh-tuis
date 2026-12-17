@@ -1,4 +1,4 @@
- ╭─ Review queue · acme/auth-service ──────────────────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago ─╮╭─ #318 ───────────────────────────────────────────────────────────╮
+ ╭─ Review queue · acme/auth-service ──────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago · notify on ─╮╭─ #318 ───────────────────────────────────────────────────────────╮
  │      PR    TITLE                                                           AUTHOR   YOU        VIA  REVS   CI        DIFF  ASKED ││                                                                  │
 █│    ● #318  Cache team membership lookups for a minute                      priya-n  review     go   ✓1 ✗1  ✓   +143   -27     4d ││ Cache team membership lookups for a minute                       │
  │    ● #322  Fix the flaky session expiry test                               priya-n  review     you         ✓    +12    -4    40m ││  OPEN  priya-n · opened 23h ago · pushed 20h ago                 │

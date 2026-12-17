@@ -1,4 +1,4 @@
- ╭─ Review queue · acme/auth-service ──────────────────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago ─╮╭─ #304 ───────────────────────────────────────────────────────────╮
+ ╭─ Review queue · acme/auth-service ──────────────────────────────────────── 8 to review · 1 to re-review · ↻ 12s ago · notify on ─╮╭─ #304 ───────────────────────────────────────────────────────────╮
  │      PR    TITLE                                                      AUTHOR   YOU        VIA       REVS   CI        DIFF  ASKED ││                                                                  │
  │    ● #325  Add structured logging to the gateway                      elena-v  review     platform         ✓  +1840  -220     2d ││ Serve invoices over the billing API                              │
  │                                                                                                                                  ││  OPEN  mkowalski · opened 1d ago · pushed 1d ago                 │

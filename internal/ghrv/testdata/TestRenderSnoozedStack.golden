@@ -1,4 +1,4 @@
- ╭─ Review queue · acme/auth-service ───────────────────────────────────────────────────────────────────── 6 to review · ↻ 12s ago ─╮╭─ Stack #307 ─────────────────────────────────────────────────────╮
+ ╭─ Review queue · acme/auth-service ───────────────────────────────────────────────────────── 6 to review · ↻ 12s ago · notify on ─╮╭─ Stack #307 ─────────────────────────────────────────────────────╮
  │      PR    TITLE                                                   AUTHOR      YOU        VIA       REVS   CI        DIFF  ASKED ││                                                                  │
  │    ○ #329  Bump golang.org/x/crypto from 0.38.0 to 0.39.0          dependabot  bot        go               ✓     +6    -6     3d ││ mkowalski · 6 PRs on main                                        │
  │                                                                                                                                  ││ snoozed until 4:00 pm · Z wakes it                               │

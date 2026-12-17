@@ -37,3 +37,9 @@ type SnoozeStore interface {
 	// Wake ends the snoozes of targets.
 	Wake(repo github.Repo, targets []review.Target) error
 }
+
+// Notifier shows desktop notifications. [desktop.Notifier] is a real one.
+type Notifier interface {
+	// Notify shows a notification. It may block.
+	Notify(title, body string) error
+}

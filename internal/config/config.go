@@ -46,6 +46,7 @@ type Ghrv struct {
 	Teams     []string  `json:"teams"`
 	Drafts    *bool     `json:"drafts"`
 	Bots      *bool     `json:"bots"`
+	Notify    *bool     `json:"notify"`
 	Interval  *Duration `json:"interval"`
 	Poll      *Duration `json:"poll"`
 }
@@ -153,6 +154,7 @@ func (c Config) ApplyGhrv(flags *pflag.FlagSet) error {
 		teams,
 		boolean("drafts", c.Ghrv.Drafts),
 		boolean("bots", c.Ghrv.Bots),
+		boolean("notify", c.Ghrv.Notify),
 		dur("interval", c.Ghrv.Interval),
 		dur("poll", c.Ghrv.Poll),
 	})

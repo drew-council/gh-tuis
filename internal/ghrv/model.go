@@ -48,6 +48,11 @@ type Options struct {
 	// set; without it, nothing can be snoozed.
 	Snoozes    SnoozeStore
 	SnoozesErr error
+	// Notifier announces new review requests on the desktop. Nil announces
+	// them only on the status line. Notify says whether to start with
+	// notifications on.
+	Notifier Notifier
+	Notify   bool
 	// Theme picks the colors.
 	Theme ui.Theme
 }
@@ -136,6 +141,8 @@ type Model struct {
 	// showHidden shows the requested PRs the queue leaves out.
 	showHidden bool
 	filter     string
+	// notify says whether arrivals show desktop notifications.
+	notify bool
 
 	width, height int
 	mode          mode
@@ -173,6 +180,7 @@ func New(opts Options) Model {
 		opened:         map[int]openedTab{},
 		expanded:       map[int]struct{}{},
 		marks:          map[int]struct{}{},
+		notify:         opts.Notify && opts.Notifier != nil,
 		input:          in,
 		now:            time.Now,
 		spinner:        spinner.New(spinner.WithSpinner(spinner.MiniDot)),

@@ -29,6 +29,8 @@ func newDemo(t *testing.T, width, height int) (Model, *reviewdemo.Remote) {
 		Reviews:   reviewdemo.Reviews("#337"),
 		Snoozes:   &reviewdemo.Snoozes{},
 		Connect:   func() (Remote, error) { return remote, nil },
+		Notifier:  &notifier{},
+		Notify:    true,
 	})
 	m.now = func() time.Time { return testNow }
 	return update(m, tea.WindowSizeMsg{Width: width, Height: height}), remote

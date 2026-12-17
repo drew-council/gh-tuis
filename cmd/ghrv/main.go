@@ -81,6 +81,12 @@ func rootCmd() *cobra.Command {
 	)
 	f.BoolVar(&opts.Show.Drafts, "drafts", false, "keep draft PRs in the queue")
 	f.BoolVar(&opts.Show.Bots, "bots", false, "keep PRs opened by bots in the queue")
+	f.BoolVar(
+		&opts.Notify,
+		"notify",
+		true,
+		"start with desktop notifications of new review requests on; n toggles them",
+	)
 
 	cmd.Flags().StringVarP(&dir, "dir", "C", ".", "run as if started in `dir`")
 	cmd.Flags().StringSliceVar(
@@ -120,6 +126,7 @@ func run(dir string, opts ghrv.Options) error {
 		return err
 	}
 	opts.Connect = func() (ghrv.Remote, error) { return github.NewClient(opts.Repo) }
+	opts.Notifier = desktop.NewNotifier("ghrv")
 	// Without a cache the TUI still works, only slower to show the queue.
 	cacheDir, err := cache.Dir()
 	if err == nil {
@@ -151,6 +158,8 @@ func runDemo(opts ghrv.Options) error {
 	opts.Local = reviewdemo.Checkout{}
 	opts.Reviews = reviewdemo.Reviews("#337")
 	opts.Snoozes = &reviewdemo.Snoozes{}
+	// Real notifications, so a snooze that wakes shows how they look.
+	opts.Notifier = desktop.NewNotifier("ghrv demo")
 	_, err := tea.NewProgram(ghrv.New(opts)).Run()
 	return err
 }

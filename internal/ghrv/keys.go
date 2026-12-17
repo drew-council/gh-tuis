@@ -125,6 +125,8 @@ func (m Model) handleKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 		m.input.SetValue(m.filter)
 		m.input.CursorEnd()
 		cmd = m.input.Focus()
+	case "n":
+		cmd = m.toggleNotify()
 	case "ctrl+r":
 		cmd = tea.Batch(m.requestRemote(), m.setFlash("refreshing…", false))
 	}
@@ -159,4 +161,16 @@ func (m *Model) setFilter(filter string) {
 	}
 	m.filter = filter
 	m.rebuild()
+}
+
+// toggleNotify turns desktop notifications of new requests on or off.
+func (m *Model) toggleNotify() tea.Cmd {
+	if m.opts.Notifier == nil {
+		return m.setFlash("desktop notifications are unavailable", true)
+	}
+	m.notify = !m.notify
+	if m.notify {
+		return m.setNote("notifications on")
+	}
+	return m.setNote("notifications muted")
 }

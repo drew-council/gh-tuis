@@ -72,7 +72,7 @@ func (m Model) render() string {
 		if m.visual {
 			edge = m.st.Selection
 		}
-		title, info := m.queueTitle()
+		title, info := m.queueTitle(listW)
 		left := ui.Panel(listW, edge, title, info, m.queueFoot(), m.listLines(listW-2), h)
 		if detailW == 0 {
 			lines = append(lines, left...)
@@ -211,9 +211,10 @@ func (m Model) tally() (first, again int, hidden map[review.Hidden]int) {
 	return first, again, hidden
 }
 
-// queueTitle is the queue panel's title, and what waits and the refresh
-// state on its right.
-func (m Model) queueTitle() (title, info string) {
+// queueTitle is the queue panel's title, and what waits, the refresh state,
+// and whether notifications are on, on its right. It is w columns wide; the
+// notifications give way first when that is too narrow.
+func (m Model) queueTitle(w int) (title, info string) {
 	s := m.st
 	title = s.Title.Render("Review queue")
 	if r := m.opts.Repo; r.Name != "" {
@@ -242,7 +243,23 @@ func (m Model) queueTitle() (title, info string) {
 	case !m.lastRemote.IsZero():
 		parts = append(parts, s.Dim.Render("↻ "+ui.ShortAgo(now, m.lastRemote)))
 	}
-	return title, strings.Join(parts, s.Dim.Render(" · "))
+	sep := s.Dim.Render(" · ")
+	info = strings.Join(parts, sep)
+	if m.opts.Notifier == nil {
+		return title, info
+	}
+	notify := s.Dim.Render("notify on")
+	if !m.notify {
+		notify = s.Dim.Render("muted")
+	}
+	if info != "" {
+		notify = sep + notify
+	}
+	// The corners, the spaces around title and info, and one rule take 9.
+	if lipgloss.Width(title)+lipgloss.Width(info)+lipgloss.Width(notify)+9 <= w {
+		info += notify
+	}
+	return title, info
 }
 
 // queueFoot is the queue panel's bottom border: the filter, what is left
@@ -888,6 +905,7 @@ var helpSections = []ui.HelpSection{
 		{".", "show hidden: drafts, snoozed, …"},
 		{"/", "filter by author, title, team, …"},
 		{"ctrl+r", "refresh now"},
+		{"n", "desktop notifications on/muted"},
 		{"esc", "clear selection, then filter"},
 		{"?", "help"},
 		{"q", "quit"},

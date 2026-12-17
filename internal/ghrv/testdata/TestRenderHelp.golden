@@ -4,10 +4,10 @@
  │ j/k ↓/↑    next/previous row               enter R    open review tabs behind the queue     .          show hidden: drafts, snoozed, …    ●          waits on your review (blue)                     │
  │ [ ]        previous/next stack or author              on a PR with a tab: go to the tab     /          filter by author, title, team, …   ●          waits on another review (peach)                 │
  │ gg/G       top/bottom                                 requests your review, if not asked    ctrl+r     refresh now                        ○ ✓        in a stack for context / merged                 │
- │ ctrl+d/u   half page                       space      mark a PR, or a stack's PRs for you   esc        clear selection, then filter       ◆ ◇        selected: for you / context                     │
- │ J/K        scroll the details              v          visual range                          ?          help                               ▎          a tab is reviewing it                           │
- │ l →        unfold the stack                o          open in the browser                   q          quit                               ┊          folded PRs that are not for you                 │
- │ h ←        fold the stack                  y          copy URL(s)                                                                         on #12     based on that PR's branch, not trunk            │
+ │ ctrl+d/u   half page                       space      mark a PR, or a stack's PRs for you   n          desktop notifications on/muted     ◆ ◇        selected: for you / context                     │
+ │ J/K        scroll the details              v          visual range                          esc        clear selection, then filter       ▎          a tab is reviewing it                           │
+ │ l →        unfold the stack                o          open in the browser                   ?          help                               ┊          folded PRs that are not for you                 │
+ │ h ←        fold the stack                  y          copy URL(s)                           q          quit                               on #12     based on that PR's branch, not trunk            │
  │                                            Y          copy branch name(s)                                                                 ✓1 ✗1      others approved / requested changes             │
  │                                            z          snooze: leave the queue for a while                                                 ✓ ✗ ●      checks passed / failed / running                │
  │                                                       on a stack: the whole stack                                                                                                                    │
