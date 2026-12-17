@@ -185,12 +185,19 @@ func (t linkLabels) label(n ast.Node, src []byte) ast.Node {
 	if label == "" || strings.Contains(label, "://") {
 		label = linkLabel(dest, max(12, min(t.width-8, 60)))
 	}
-	tok := lipgloss.NewStyle().Foreground(t.st.Accent).Render(label)
+	// One SGR for the whole label: lipgloss underlines rune by rune.
+	style := ansi.Style{}.ForegroundColor(t.st.Accent)
+	tok := style.Styled(label)
 	if u, err := url.Parse(dest); err == nil && u.Scheme != "" {
 		h := fnv.New32a()
 		_, _ = h.Write([]byte(dest))
 		id := "id=" + strconv.FormatUint(uint64(h.Sum32()), 10)
-		tok = ansi.SetHyperlink(dest, id) + tok + ansi.ResetHyperlink()
+		tok = ansi.SetHyperlink(
+			dest,
+			id,
+		) + style.Underline(true).
+			Styled(label) +
+			ansi.ResetHyperlink()
 	}
 	return emojiast.NewEmoji(nil, &definition.Emoji{Unicode: []rune(tok)})
 }

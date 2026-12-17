@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -81,6 +82,17 @@ func TestMarkdownLinks(t *testing.T) {
 	for u, want := range map[string]int{long: 2, pr: 1} {
 		if n := strings.Count(joined, ";"+u+"\a"); n != want {
 			t.Errorf("%d hyperlinks to %s, want %d", n, u, want)
+		}
+	}
+	// Each hyperlink's text starts with an SGR that underlines it.
+	opens := regexp.MustCompile("\x1b\\]8;id=[^;]*;[^\a]+\a\x1b\\[([0-9;]*)m").
+		FindAllStringSubmatch(joined, -1)
+	if len(opens) != 3 {
+		t.Fatalf("%d hyperlinks, want 3", len(opens))
+	}
+	for _, m := range opens {
+		if p := m[1]; !strings.HasPrefix(p, "4;") && !strings.HasSuffix(p, ";4") {
+			t.Errorf("hyperlink SGR %q does not underline", p)
 		}
 	}
 }
