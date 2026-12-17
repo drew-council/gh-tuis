@@ -37,7 +37,7 @@
           inherit version;
           src = ./.;
           nativeBuildInputs = [ pkgs.git ];
-          vendorHash = "sha256-1Csw6fGCaESaWFS6T2Vcoet7qdj71KAPbrqjzwDMlHc=";
+          vendorHash = "sha256-gaCJy9kprO7QTv0NNXXbQhOGTMfrr7H/79OqQ/yb9cc=";
           # The gh-stack shim is its own module; see third_party/gh-stack.
           excludedPackages = [ "third_party" ];
           meta.description = "Terminal UIs for GitHub pull requests and gh-stack stacks";

@@ -84,5 +84,5 @@ People can run `go run ./cmd/ghst demo` and `go run ./cmd/ghrv demo` themselves.
 
 - After changing `internal/cache/queries.sql`, `internal/cache/schema.sql`, `internal/state/queries.sql`, or `internal/state/migrations`, run `sqlc generate`. `nix flake check` fails when the generated code is stale.
 - `flake.nix` builds every program under `cmd` once, in `programs`, and gives each its own package. The default package is `programs`, with all of them. A new program needs a line in `packages`.
-- After changing `go.mod` dependencies, update `vendorHash` in `flake.nix`. Set it to `""`, run `nix build`, and copy the `got:` hash from the error. Then delete the `result` symlink the build leaves behind.
+- After changing `go.mod` dependencies, or importing a package of a dependency that nothing imported before, update `vendorHash` in `flake.nix`. Set it to `""`, run `nix build`, and copy the `got:` hash from the error. Then delete the `result` symlink the build leaves behind. A passing `nix build` does not prove the hash is right: Nix reuses the modules it built for the old hash. `nix build .#default.goModules --rebuild --no-link` fetches them again and fails on a stale hash.
 - Format with `nix fmt`.
