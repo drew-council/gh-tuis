@@ -106,7 +106,9 @@ func TestReviewAsksAboutOtherReviewer(t *testing.T) {
 			1,
 			"took over from tobiasr",
 		},
-		{"cancel", []string{"down", "down", "enter"}, nil, 0, ""},
+		{"just open", []string{"3"}, nil, 1, "opened #304"},
+		{"cancel", []string{"down", "down", "down", "enter"}, nil, 0, ""},
+		{"cancel by number", []string{"4"}, nil, 0, ""},
 		{"esc", []string{"esc"}, nil, 0, ""},
 	}
 	for _, tt := range tests {
@@ -145,6 +147,19 @@ func TestReviewSelectionClaims(t *testing.T) {
 	if !slices.Equal(gh.calls, []string{"+#304 drew", "+#305 drew"}) || len(tabs.opened) != 2 ||
 		len(m.marks) != 0 {
 		t.Fatalf("requests %q, opened %q, marks %v", gh.calls, tabs.opened, m.marks)
+	}
+}
+
+// Just open requests nothing, even on the PRs nobody else is asked of.
+func TestReviewSelectionJustOpens(t *testing.T) {
+	m, tabs, gh := withRequests(t)
+	m = press(t, onPR(t, m, 305), "space", "space")
+	m = keys(t, m, "enter", "3")
+	if m.mode != modeNormal || len(gh.calls) != 0 || len(tabs.opened) != 2 {
+		t.Fatalf("mode %v, requests %q, opened %q", m.mode, gh.calls, tabs.opened)
+	}
+	if prOf(t, m, 305).Direct {
+		t.Fatal("#305 should not show the viewer as asked by name")
 	}
 }
 

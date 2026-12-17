@@ -48,6 +48,7 @@ func (d *claimDialog) contested() []claim {
 const (
 	claimJoin = iota
 	claimTakeOver
+	claimOpenOnly
 	claimCancel
 )
 
@@ -56,6 +57,9 @@ func claimChoices() ui.Choices {
 	items[claimJoin] = ui.Choice{Label: "review too", Note: "request your review as well"}
 	items[claimTakeOver] = ui.Choice{
 		Label: "take over", Note: "request your review, and drop theirs",
+	}
+	items[claimOpenOnly] = ui.Choice{
+		Label: "just open", Note: "request nothing, and leave theirs",
 	}
 	items[claimCancel] = ui.Choice{Label: "cancel", Note: "open nothing"}
 	return ui.Choices{Items: items}
@@ -177,7 +181,8 @@ func (m Model) applyClaimed(msg claimedMsg) (tea.Model, tea.Cmd) {
 }
 
 // handleClaimKey picks what to do about the contested PRs. Enter or a
-// digit does it, and anything but cancel then starts the review.
+// digit does it, and anything but cancel then starts the review. Just open
+// requests no review at all, not even on the PRs nobody else is asked of.
 func (m Model) handleClaimKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	d := m.claim
 	choice := claimCancel
@@ -194,7 +199,10 @@ func (m Model) handleClaimKey(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 	if choice == claimCancel {
 		return m, nil
 	}
-	claims := m.sendClaims(d.claims, choice == claimTakeOver)
+	var claims tea.Cmd
+	if choice != claimOpenOnly {
+		claims = m.sendClaims(d.claims, choice == claimTakeOver)
+	}
 	open := m.openReviews(d.open, d.several)
 	return m, tea.Batch(claims, open, m.requestDetails())
 }
